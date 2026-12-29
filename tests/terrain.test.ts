@@ -41,3 +41,21 @@ test('the rendered corridor is open from entrance to finish, even across chunk b
   assert(!inLake(0, lakeD + 24))
   mat.dispose()
 })
+import { Skyfall } from '../src/world/weather'
+
+test('rain and snow remain distributed across the sky at the old convergence times', () => {
+  const snow = new Skyfall({ u: {} } as unknown as Palette)
+  const g = snow.flurry.geometry
+  const xyz = g.getAttribute('position'),
+    speed = g.getAttribute('pace')
+  for (const drop of [1.26, 10]) {
+    const t = 12 / (drop * 0.52)
+    const bins = Array<number>(12).fill(0)
+    for (let i = 0; i < speed.count; i++) {
+      const y = xyz.getY(i) * 12 - t * drop * speed.getX(i)
+      bins[Math.floor(y - 12 * Math.floor(y / 12))]++
+    }
+    assert(Math.min(...bins) > 325)
+    assert(Math.max(...bins) < 535)
+  }
+})

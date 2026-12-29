@@ -9,6 +9,7 @@ import { Places } from './landmarks'
 import { Skyfall } from './weather'
 import { Traces } from './traces'
 import { Takin } from './takin'
+import { detailed } from './stream'
 
 export type SceneName = 'home' | 'kit' | 'atlas' | 'film' | 'play' | 'preview'
 export interface Shot {
@@ -46,6 +47,7 @@ export class Stage {
   private entered = 0
   private prevRun?: Run
   private init = false
+  private highDetail = false
   readonly tags: Badge[] = []
   constructor(canvas: HTMLCanvasElement) {
     this.world = new Alpine(canvas)
@@ -183,7 +185,8 @@ export class Stage {
     const playing = shot.name === 'play' && !!r
     const state = playing ? r : undefined
     const id = shot.name + '-' + shot.area + '-' + (state?.mode ?? '') + '-' + shot.follow
-    const instant = id !== this.last || !!this.ready !== this.init
+    const instant = id !== this.last || !!this.ready !== this.init || detailed !== this.highDetail
+    this.highDetail = detailed
     this.init = !!this.ready
     if (id !== this.last) {
       this.entered = t

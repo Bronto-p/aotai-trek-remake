@@ -1,6 +1,7 @@
 """Build and verify the allowlisted contents of a static Bilibili Toy archive."""
 import json
 import re
+from html.parser import HTMLParser
 from hashlib import sha256
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
@@ -25,10 +26,27 @@ index=(dist/'index.html').read_text()
 sdk='//s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js'
 if index.count(sdk) != 1 or f'<script src="{sdk}" async></script>' not in index:
     raise SystemExit('Toy SDK must be included exactly once and asynchronously')
-for path in re.findall(r'(?:src|href)="([^"]+)"',index):
-    if path==sdk:continue
-    if not path.startswith('./') or not (dist/path).is_file():
-        raise SystemExit('Non-relative or missing resource: '+path)
+class Assets(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.initial=set()
+    def handle_starttag(self,tag,attrs):
+        attrs=dict(attrs)
+        path=attrs.get('src') or attrs.get('href')
+        if not path or (tag=='script' and path==sdk):
+            return
+        if tag=='img' and path.startswith('data:image/webp;base64,'):
+            self.initial.add(attrs['data-initial'])
+            return
+        if not path.startswith('./') or not (dist/path).is_file():
+            raise SystemExit('Non-relative or missing resource: '+path[:100])
+page=Assets()
+page.feed(index)
+if page.initial!={'title','alpine','branches','textures','sky'}:
+    raise SystemExit('Incomplete first-frame bundle')
+for name in page.initial-{'title'}:
+    if not (dist/'world'/(name+'.webp')).is_file():
+        raise SystemExit('Missing full-resolution texture: '+name)
 destination.parent.mkdir(exist_ok=True)
 temporary=destination.with_suffix('.part')
 with ZipFile(temporary,'w') as archive:

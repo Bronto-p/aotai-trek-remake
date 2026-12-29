@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { surfaceTexture } from './stream'
 import { clamp, mix } from '../game/land'
 
 const common = `
@@ -238,9 +239,8 @@ void main(){
 }
 `
 export class Palette {
-  private loader = new T.TextureLoader()
   private load = (name: string) => {
-    const texture = this.loader.load('./world/' + name + '.webp')
+    const texture = surfaceTexture(name)
     texture.wrapS = T.RepeatWrapping
     texture.anisotropy = 4
     return texture
@@ -262,6 +262,7 @@ export class Palette {
     uSnow: { value: 0 },
     uTorch: { value: 0 },
     uWind: { value: 0.21 },
+    uDrift: { value: 0 },
     uAir: { value: new T.Vector3(0.68, 0.78, 0.87) },
     uSun: { value: new T.Vector3(0.52, 0.42, -0.74).normalize() },
   }
@@ -309,6 +310,7 @@ export class Palette {
     lerp(u.uGold, clamp(1.23 - elevation * 1.75))
     lerp(u.uTorch, torch ? 1 : 0)
     u.uWind.value = 0.13 + 0.05 * wind
+    u.uDrift.value += u.uWind.value * dt
     const y = 0.19 + Math.max(0, elevation) * 0.69
     u.uSun.value.lerp(new T.Vector3(0.48, y, -0.77).normalize(), fade).normalize()
     const cloud = u.uStorm.value,

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { surfaceTexture } from './stream'
 
 const shared = {
   wearMap: { value: null as T.Texture | null },
@@ -7,7 +8,7 @@ const shared = {
 }
 export function dressWorld(snow: number, rain: number) {
   if (!shared.wearMap.value) {
-    const texture = new T.TextureLoader().load('./world/textures.webp')
+    const texture = surfaceTexture('textures')
     texture.anisotropy = 4
     shared.wearMap.value = texture
   }

@@ -5,11 +5,13 @@ import { change, Gear, issue, pack } from './game/equipment'
 import { notice, score, start, tick, toggleAuto, turnBack, type Run } from './game/run'
 import { drinkTea, explore, meet, pitchTent, point, rest, storyAt, stove, use } from './game/actions'
 import { Stage, type Shot } from './world/stage'
+import { primeTextures, streamDetail } from './world/stream'
 import { Host, waitForToy, capabilities, type Row } from './platform/host'
 import { Journal, dayKey, dailyMode } from './platform/journal'
 import { Team } from './platform/team'
 import { Controls } from './platform/controls'
 import { Soundscape } from './platform/sound'
+import { FrameWindow, gameTiming } from './platform/telemetry'
 import { Album } from './platform/album'
 import { albumView } from './ui/photos'
 import { home, quick, gear, lobby, gallery } from './ui/screens'
@@ -19,6 +21,11 @@ import * as modal from './ui/dialogs'
 import { button as b } from './ui/icons'
 
 const app = document.getElementById('app')!
+const performanceWindow = new FrameWindow()
+function frameNote() {
+  const sample = performanceWindow.result()
+  return sample ? sample.fps + ' fps · P95 ' + sample.p95 + ' ms' : '进局后显示'
+}
 const canvas = document.querySelector<HTMLCanvasElement>('#view')!
 app.innerHTML = '<div id="page"></div><div id="overlay"></div><div id="message" role="status"></div>'
 const pageEl = document.getElementById('page')!
@@ -171,8 +178,10 @@ function showPanel(keep = false) {
         '平台连接',
         modal.row('Toy SDK', window.toy ? '已加载' : '未加载') +
           '<div id="service-state">正在检查…</div>' +
-          modal.unavailable('以下状态来自平台能力检测，实际结果以同步回执为准。') +
-          modal.row('存档', '<span id="sync-state">' + journal.status + '</span>'),
+          modal.unavailable('能力检测仅表示可否发起请求。同步成功后会显示回执。') +
+          modal.row('存档', '<span id="sync-state">' + journal.status + '</span>') +
+          modal.row('游戏启动', '<small>' + gameTiming() + '</small>') +
+          modal.row('近期绘制', '<small>' + frameNote() + '</small>'),
         b('sync', '同步进度', 'sync') + b('back', '完成', 'check', 'primary')
       )
       break
@@ -884,6 +893,7 @@ journal.onChange = () => {
 }
 function background() {
   controls.release()
+  performanceWindow.sample(0, false)
   if (page === 'play' && r && !r.result) {
     if (r.online && team.status === 'open') r.minute = team.minute
     if (!top()) push('pause')
@@ -1048,6 +1058,7 @@ function frame(now: number) {
     if (now >= nextDraw - 1) {
       const elapsed = lastDraw ? clamp((now - lastDraw) / 1000, 0, 0.16) : 0
       stage.render(elapsed, shot, r, team)
+      performanceWindow.sample(performance.now(), active())
       lastDraw = now
       const step = 1000 / limit
       nextDraw = now - nextDraw > step ? now + step : nextDraw + step
@@ -1066,13 +1077,16 @@ function boot() {
   document.getElementById('wake')?.remove()
   prev = performance.now()
   performance.mark('input-ready')
+  streamDetail()
   requestAnimationFrame(frame)
 }
-try {
-  boot()
-} catch (e) {
-  const wake = document.getElementById('wake')!
-  wake.innerHTML = '<h2>三维场景启动失败</h2><p>请启用 WebGL 2 后重试</p><button>重新加载</button>'
-  wake.querySelector('button')!.onclick = () => location.reload()
-  throw e
-}
+primeTextures()
+  .then(() => {
+    boot()
+  })
+  .catch((e) => {
+    const wake = document.getElementById('wake')!
+    wake.innerHTML = '<h2>三维场景启动失败</h2><p>请启用 WebGL 2 后重试</p><button>重新加载</button>'
+    wake.querySelector('button')!.onclick = () => location.reload()
+    throw e
+  })
