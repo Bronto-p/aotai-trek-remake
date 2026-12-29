@@ -57,6 +57,43 @@ export async function can(sdk: Toy | undefined, feature: keyof Toy) {
     return false
   }
 }
+export function explainHostError(error: unknown) {
+  const problem = error as { type?: string; code?: number }
+  if (problem?.code === 307044) return '操作频繁，请稍后再试'
+  if (error instanceof Error && error.message === '平台响应超时') return error.message
+  const reasons: Record<string, string> = {
+    unsupported: '当前环境未开放',
+    user_denied: '未获得授权',
+    not_logged_in: '请登录后重试',
+    jsb_error: '宿主未能完成请求',
+    invalid_param: '请求参数不正确',
+    timeout: '平台响应超时',
+    http_error: '平台请求失败',
+  }
+  const kind = String(problem?.type || '')
+  const reason = Object.hasOwn(reasons, kind) ? reasons[kind] : '服务暂不可用'
+  return reason + (Number.isInteger(problem?.code) ? ' (' + problem.code + ')' : '')
+}
+export const abilities = [
+  ['读取云档', 'getCloudStorage'],
+  ['写入云档', 'setCloudStorage'],
+  ['读取排行', 'getRankList'],
+  ['提交成绩', 'submitScore'],
+  ['容器状态', 'getContainerState'],
+  ['方向切换', 'setContainerMode'],
+] as const
+export async function capabilities(sdk: Toy | undefined) {
+  return Promise.all(
+    abilities.map(async ([title, key]) => {
+      if (!sdk || typeof sdk[key] !== 'function') return [title, '未接入'] as const
+      try {
+        return [title, (await limit(sdk.isSupport(key))) ? '可请求' : '未开放'] as const
+      } catch (e) {
+        return [title, explainHostError(e)] as const
+      }
+    })
+  )
+}
 export class Host {
   api?: Toy
   state?: ContainerState
@@ -75,7 +112,7 @@ export class Host {
       this.nextRequest = Date.now() + 30000
       return Error('操作频繁，请半分钟后再试')
     }
-    return e instanceof Error && e.message === '平台响应超时' ? e : Error('未连接到平台服务')
+    return Error(explainHostError(e))
   }
   async connect(api: Toy) {
     if (this.api === api) return

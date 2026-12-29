@@ -109,6 +109,18 @@ export function crest(d: number) {
   )
 }
 export const lakeLevel = crest(lakeD) - 1.65
+export function springDistance(x: number, d: number) {
+  const p = d < 400 ? at(1) : at(10)
+  const along = d - p
+  const across = x + center(d) - center(p) - 2.44
+  if (Math.abs(along) > 6) return 10
+  return (
+    Math.hypot(across / 1.48, along / 3.48) +
+    Math.sin(along * 1.53 + across * 2.3) * 0.054 +
+    0.021 * Math.cos(along * 4)
+  )
+}
+export const springY = (d: number) => crest(d < 400 ? at(1) : at(10)) + 0.02
 export function height(x: number, d: number) {
   const shoulder = Math.abs(x)
   const rough =
@@ -125,8 +137,25 @@ export function height(x: number, d: number) {
     Math.sin(0.13 * d + 0.3 * x) * smooth(1, 9, shoulder) * 1.2 -
     drop * drop * (0.026 - 0.017 * forest(d)) +
     Math.sin(x * 0.22) * smooth(0, 16, shoulder) * 2.2
-  return Math.abs(d - lakeD) > 33 ? h : mix(h, lakeLevel - 0.85, lakeMask(x, d))
+  if (Math.abs(d - at(1)) < 6 || Math.abs(d - at(10)) < 6) {
+    const u = springDistance(x, d)
+    if (u < 1.68) {
+      const bank = springY(d) - 0.42 + 0.71 * smooth(0.6, 1.07, u)
+      return mix(bank, h, smooth(1.12, 1.68, u))
+    }
+  }
+  if (Math.abs(d - lakeD) < 38) {
+    const ring = Math.hypot((x + center(d) - center(lakeD) - 24) / 22, (d - lakeD) / 29)
+    const rim = ring + 0.019 * Math.sin(x * 0.9 + d * 0.39) + 0.035 * Math.sin(d * 0.88)
+    if (rim < 1.24) {
+      const dam = lakeLevel - 1.21 + 1.97 * smooth(0.74, 1, rim)
+      return mix(dam, h, smooth(1.01, 1.24, rim))
+    }
+  }
+  return h
 }
+export const inLake = (x: number, d: number) =>
+  Math.hypot((x + center(d) - center(lakeD) - 24) / 21, (d - lakeD) / 27) < 1 && height(x, d) < lakeLevel
 export function biome(d: number, mode: Mode) {
   if (mode > 0) return mode === 1 ? 'crag' : mode === 2 ? 'snow' : mode === 3 ? 'wind' : 'crawl'
   if ((d >= 548 && d <= 617) || (d >= 1248 && d <= 1275)) return 'crag'

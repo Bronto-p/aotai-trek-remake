@@ -13,3 +13,6 @@ docs/bilibili-preview/
 docs/compare/private/
 *.har
 *.trace.zip
+# Full-resolution captures live locally. Curated first-party WebPs go in the PR.
+docs/compare/*.png
+docs/compare/*.mp4
