@@ -20,9 +20,10 @@ import type { Row, Period } from '../platform/host'
 import type { Team } from '../platform/team'
 import { button as b, ib, icon, chips, escapeText, weatherIcon } from './icons'
 
-export function dialog(title: string, content: string, footer = '', cls = '', close = 'back') {
+export function dialog(title: string, content: string, footer = '', cls = '', close = 'back', filters = '') {
   return `<div class="scrim"><section class="pane modal ${cls}" role="dialog" aria-modal="true" aria-label="${title}">
     <header><h2>${title}</h2>${close ? ib(close, '关闭', 'close') : ''}</header>
+    ${filters}
     <div class="scroll body" id="dialog-body">${content}</div>
     ${footer ? '<footer>' + footer + '</footer>' : ''}
   </section></div>`
@@ -98,9 +99,11 @@ export function guide(page: number) {
   const help = sections.map(([title, body]) => `<article><h3>${title}</h3><p>${body}</p></article>`).join('')
   return dialog(
     '山野手册',
-    toggles + help,
+    help,
     page === 3 ? b('cold', '观看游戏内演示', 'play', 'primary') : '',
-    'reading'
+    'reading',
+    'back',
+    toggles
   )
 }
 export function safety(go: string) {
@@ -190,9 +193,11 @@ export function packView(r: Run, cat: number) {
   }).join('')
   return dialog(
     '背包 · ' + (grams(r.kit.counts) / 1000).toFixed(2) + ' kg',
-    types + '<div class="goods">' + (content || unavailable('这里没有物资')) + '</div>',
+    '<div class="goods">' + (content || unavailable('这里没有物资')) + '</div>',
     b('body', '身体', 'heart') + b('continue', '继续行走', 'walk', 'primary'),
-    'inventory'
+    'inventory',
+    'back',
+    types
   )
 }
 export function bodyView(r: Run) {

@@ -463,11 +463,6 @@ b {
   font-size: 14px;
   color: #e6eced;
 }
-.select-mode > .primary {
-  height: 54px;
-  font-size: 17px;
-  padding-inline: 24px;
-}
 .gallery,
 .demo {
   background:
@@ -953,11 +948,12 @@ input[type='range'] {
   border: 0;
   padding-bottom: 2px;
 }
-.reading .chips {
-  position: sticky;
-  top: 0;
-  background: #15252e;
-  z-index: 1;
+.modal > .chips {
+  flex: none;
+  margin: 10px 24px 4px;
+}
+.modal:is(.inventory, .reading) .body {
+  padding-top: 0;
 }
 .reading h3 {
   color: var(--gold);
@@ -993,15 +989,6 @@ input[type='range'] {
 }
 .inventory .goods {
   padding: 0;
-}
-.inventory .chips {
-  background: #15252d;
-  position: sticky;
-  top: 0;
-  z-index: 2;
-}
-.inventory .body {
-  padding-top: 0;
 }
 .inventory .goods-item {
   min-height: 64px;
@@ -1498,10 +1485,19 @@ input[type='range'] {
 }
 @media (prefers-reduced-motion: no-preference) {
   .signature,
-  .caption,
-  .challenge,
-  .modal .body {
+  .caption {
     animation: intro 0.31s cubic-bezier(0.18, 0.82, 0.34, 1) both;
+  }
+  .modal .body {
+    animation: reveal 0.12s ease-out both;
+  }
+  @keyframes reveal {
+    from {
+      opacity: 0.7;
+    }
+    to {
+      opacity: 1;
+    }
   }
   @keyframes intro {
     from {
@@ -1614,11 +1610,6 @@ input[type='range'] {
   }
   .quick-text p {
     font-size: 13px;
-  }
-  .select-mode > .primary {
-    height: 46px;
-    font-size: 15px;
-    padding-inline: 16px;
   }
   .lobby {
     top: calc(var(--t) + 10px);
@@ -1948,10 +1939,6 @@ input[type='range'] {
   .quick-text p {
     font-size: 14px;
   }
-  .select-mode > .primary {
-    height: 51px;
-    font-size: 17px;
-  }
   .loadout {
     top: calc(var(--t) + 32%);
     bottom: calc(var(--b) + 9px);
@@ -2107,8 +2094,8 @@ input[type='range'] {
   .modal footer > .primary {
     min-width: 85px;
   }
-  .modal.inventory .body {
-    padding-top: 0;
+  .modal > .chips {
+    margin: 7px 16px 3px;
   }
   .row .chips button {
     padding-inline: 8px;
@@ -2288,11 +2275,6 @@ input[type='range'] {
   .quick-text span {
     font-size: 14px;
   }
-  .select-mode > .primary {
-    min-height: 44px;
-    height: 44px;
-    font-size: 15px;
-  }
   .challenge {
     gap: 0 6px;
     padding: 4px 10px;
@@ -2427,6 +2409,9 @@ input[type='range'] {
   }
   .modal .body {
     padding: 12px 16px;
+  }
+  .modal > .chips {
+    margin: 5px 16px 2px;
   }
   .modal .safety > svg {
     display: none;
@@ -2998,5 +2983,117 @@ input[type='range'] {
   }
   #app .filters button {
     min-height: 44px;
+  }
+}
+.quick .select-mode {
+  grid-template-columns: minmax(0, 1fr);
+}
+.quick .challenges {
+  grid-column: 1;
+}
+.briefing {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.briefing .quick-text {
+  flex: 1;
+  min-width: 0;
+}
+.briefing .quick-text span {
+  font-family: var(--serif);
+  font-size: clamp(21px, 2.3vw, 32px);
+  font-weight: 640;
+  letter-spacing: 0.055em;
+  color: var(--ink);
+}
+.briefing .quick-text p {
+  line-height: 1.6;
+  color: #f6f4ed;
+}
+.browse {
+  display: flex;
+  align-items: center;
+  border-radius: 26px;
+  background: #102029a6;
+  border: 1px solid var(--line);
+  backdrop-filter: blur(12px);
+  font-size: 13px;
+}
+.browse span {
+  padding: 0 4px;
+}
+.quick .challenge {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.challenge i {
+  display: grid;
+  grid-column: 3;
+  grid-row: 1/3;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  background: #faf9ed17;
+}
+.challenge i svg {
+  fill: currentColor;
+  stroke-width: 1;
+  width: 13px;
+  transform: translateX(1px);
+}
+.challenge.chosen i {
+  background: var(--orange);
+}
+.challenge.chosen i svg {
+  color: var(--ink);
+}
+@media (max-width: 900px) {
+  .challenge i {
+    width: 24px;
+    height: 24px;
+  }
+  .quick .challenge {
+    column-gap: 7px;
+    padding-inline: 10px;
+  }
+  .quick .challenge b {
+    font-size: 14px;
+    letter-spacing: 0.015em;
+  }
+}
+@media (max-width: 700px) {
+  .quick .challenges {
+    grid-template-columns: 1fr 1fr;
+  }
+  .quick .challenge {
+    column-gap: 6px;
+    padding-inline: 10px;
+  }
+  .briefing .quick-text p {
+    font-size: 12px;
+  }
+  .briefing .quick-text span {
+    font-size: 19px;
+  }
+  .browse span {
+    padding: 0;
+  }
+}
+@media (max-width: 375px) {
+  .quick .challenge {
+    padding-inline: 8px;
+    column-gap: 4px;
+  }
+  .quick .challenge b {
+    font-size: 13px;
+  }
+  .challenge i {
+    width: 21px;
+    height: 21px;
+  }
+  .briefing .quick-text span {
+    font-size: 16px;
   }
 }

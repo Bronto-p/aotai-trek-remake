@@ -5,6 +5,7 @@ import { clamp, center, height, biome } from '../game/land'
 import { worldD, type Run } from '../game/run'
 import { Palette } from './materials'
 import { Terrain, mountains } from './terrain'
+import { RenderBudget } from '../platform/telemetry'
 
 export interface Lens {
   d: number
@@ -43,8 +44,7 @@ export class Alpine {
   ratio = 1
   quality = 0
   scale = 1
-  private adjust = 0
-  private samples = 0
+  private budget = new RenderBudget()
   constructor(readonly canvas: HTMLCanvasElement) {
     const renderer = new T.WebGLRenderer({
       canvas,
@@ -83,18 +83,12 @@ export class Alpine {
     this.width = width
     this.height = height
   }
-  tune(dt: number) {
-    if (this.quality !== 0 || dt > 0.17 || !dt) return
-    this.adjust += dt
-    this.samples++
-    if (this.adjust < 2.25) return
-    const avg = this.adjust / this.samples,
-      last = this.scale
-    if (avg > 1 / 49) this.scale = Math.max(0.5, this.scale - 0.115)
-    else if (avg < 1 / 57) this.scale = Math.min(1, this.scale + 0.052)
-    this.samples = 0
-    this.adjust = 0
-    if (last !== this.scale) this.resize()
+  tune(ms: number) {
+    const scale = this.budget.adjust(this.scale, this.quality === 0 ? ms : 0)
+    if (scale !== this.scale) {
+      this.scale = scale
+      this.resize()
+    }
   }
   light(dt: number, weather: number, hour: number, torch = false, wind = 4, immediate = false) {
     this.now += dt
