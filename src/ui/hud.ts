@@ -55,6 +55,7 @@ export function hud(r: Run) {
    </div>
    <div id="context"><button data-act="explore"></button></div>
    ${ib('hide', '显示界面', 'view', 'unhide')}
+   <div class="shutter">${ib('album', '本机相册', 'film')}${ib('shoot', '拍摄明信片', 'camera')}</div>
   </div>`
 }
 function write(id: string, s: string) {

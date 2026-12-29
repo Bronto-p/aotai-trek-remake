@@ -109,6 +109,24 @@ export function crest(d: number) {
   )
 }
 export const lakeLevel = crest(lakeD) - 1.65
+export const rescueSite = MODES[4].start + MODES[4].length + 2.15
+export const stormHut = MODES[3].start + MODES[3].length + 4.65
+const clearings = [
+  { d: rescueSite, x: 0, extent: 2.6 },
+  { d: stormHut, x: 0, extent: 3.5 },
+  { d: LENGTH + 4.65, x: 0, extent: 3.5 },
+  { d: at(15), x: 2.69, extent: 3.25 },
+  { d: at(6), x: 0.65, extent: 3.15 },
+  ...[5, 9, 16, 20].map((i) => ({ d: at(i), x: -2.36, extent: 2.35 })),
+].map((site) => ({ ...site, base: crest(site.d) }))
+function apron(x: number, d: number) {
+  for (const p of clearings) {
+    if (Math.abs(p.d - d) > p.extent + 3.7) continue
+    const offset = Math.hypot(x + center(d) - center(p.d) - p.x, d - p.d) - p.extent
+    if (offset < 3.7) return { offset, y: p.base }
+  }
+}
+export const inClearing = (x: number, d: number, margin: number) => (apron(x, d)?.offset ?? 10) < margin
 export function springDistance(x: number, d: number) {
   const p = d < 400 ? at(1) : at(10)
   const along = d - p
@@ -137,6 +155,8 @@ export function height(x: number, d: number) {
     Math.sin(0.13 * d + 0.3 * x) * smooth(1, 9, shoulder) * 1.2 -
     drop * drop * (0.026 - 0.017 * forest(d)) +
     Math.sin(x * 0.22) * smooth(0, 16, shoulder) * 2.2
+  const camp = apron(x, d)
+  if (camp) return mix(camp.y + 0.17 * flank, h, smooth(0, 3.7, camp.offset))
   if (Math.abs(d - at(1)) < 6 || Math.abs(d - at(10)) < 6) {
     const u = springDistance(x, d)
     if (u < 1.68) {

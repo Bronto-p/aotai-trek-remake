@@ -24,6 +24,7 @@ export const trophies = [
   ['举手之劳', '参与协作建造'],
   ['为友人添茶', '向队友递出一杯热茶'],
   ['日行一刻', '完成每日挑战'],
+  ['林线之上', '在双峰肩观察羚牛'],
 ] as const
 export const RUNKEY = 'ridge_run_v2',
   BOOKKEY = 'ridge_log_v2'
@@ -141,6 +142,7 @@ export class Journal {
     if (r.steps > 0) this.award(0)
     if (r.tents) this.award(2)
     if (r.story) this.award(1)
+    if (r.visits & 2) this.award(20)
     if (!r.mode) {
       this.book.zones |= r.seen
       if (r.seen & (1 << 17)) this.award(3)

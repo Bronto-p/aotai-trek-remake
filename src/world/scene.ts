@@ -1,3 +1,4 @@
+import { dressWorld } from './textiles'
 import { CanopyShadow } from './shadows'
 import * as T from 'three'
 import { clamp, center, height, biome } from '../game/land'
@@ -42,7 +43,6 @@ export class Alpine {
   ratio = 1
   quality = 0
   scale = 1
-  renderms = 0
   private adjust = 0
   private samples = 0
   constructor(readonly canvas: HTMLCanvasElement) {
@@ -53,6 +53,7 @@ export class Alpine {
       powerPreference: 'high-performance',
     })
     this.renderer = renderer
+    this.camera.layers.enable(4)
     renderer.setClearColor(0x698196)
     this.sky.renderOrder = 9
     this.sky.frustumCulled = false
@@ -100,6 +101,7 @@ export class Alpine {
     this.pal.update(this.now, dt, weather, hour, torch, wind, this.prevWeather < 0 || immediate)
     this.prevWeather = weather
     const u = this.pal.u
+    dressWorld(u.uSnow.value, u.uRain.value)
     const fog = this.scene.fog as T.FogExp2
     fog.color.setRGB(u.uAir.value.x, u.uAir.value.y, u.uAir.value.z, T.SRGBColorSpace)
     fog.density = u.uDensity.value
@@ -141,6 +143,7 @@ export class Alpine {
     this.terrain.move(l.d, menu)
     this.sky.position.copy(this.camera.position)
     this.peaks.position.copy(this.camera.position)
+    this.peaks.rotation.y = 0.00106 * (l.d - 1287) + 0.16 * Math.sin((l.d - 1287) * 0.006)
     this.light(dt, weather, hour, torch, wind, instant)
     this.shadow.update(this.renderer, this.scene, this.camera.position, instant)
     this.renderer.render(this.scene, this.camera)

@@ -28,6 +28,10 @@ export class Team {
   private seq = 0
   private last = 0
   private prev = ''
+  private roomStart = 0
+  get minute() {
+    return 383 + Math.max(0, performance.now() - this.roomStart) * 0.00135
+  }
   get me() {
     return this.hikers.get(this.id)
   }
@@ -83,6 +87,7 @@ export class Team {
         this.seq = v.seq
         this.start = v.start
         this.publicRoom = v.open
+        this.roomStart = performance.now() - (v.now - v.epoch)
         this.tries = 0
         this.prev = ''
         this.last = 0

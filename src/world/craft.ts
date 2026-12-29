@@ -1,31 +1,12 @@
 import * as T from 'three'
+import { Reflector } from 'three/examples/jsm/objects/Reflector.js'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 
 export type V = [number, number, number]
 export type Band = [number, number, number, number?, number?]
 export const point = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z)
 export const vec = (p: V) => new T.Vector3(...p)
-export const cloth = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.83, metalness: 0.03 })
-cloth.onBeforeCompile = (shader) => {
-  shader.vertexShader =
-    'varying vec3 weavePosition;\n' +
-    shader.vertexShader.replace(
-      '#include <begin_vertex>',
-      '#include <begin_vertex>\n weavePosition=position;'
-    )
-  shader.fragmentShader =
-    'varying vec3 weavePosition;\n' +
-    shader.fragmentShader.replace(
-      '#include <color_fragment>',
-      `
-    #include <color_fragment>
-    vec2 pattern=vec2(weavePosition.x+weavePosition.z*.83,weavePosition.y+weavePosition.z*.7);
-    float fiber=sin(pattern.x*2820.)*.5+sin(pattern.y*2310.)*.5;
-    float thread=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
-    diffuseColor.rgb*=.943+.106*thread+.052*fiber;
-  `
-    )
-}
+import { cloth, timber, masonry } from './textiles'
 export const hardware = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0.4 })
 export const lightPlastic = new T.MeshBasicMaterial({ vertexColors: true })
 export const tone = (base: number, k: number) => new T.Color(base).multiplyScalar(k).getHex()
@@ -157,7 +138,11 @@ export function release(g: T.Object3D) {
   g.traverse((obj) => {
     if (obj instanceof T.Mesh || obj instanceof T.Points || obj instanceof T.Sprite) {
       if (!(obj instanceof T.Sprite)) obj.geometry.dispose()
-      if (![cloth, hardware, lightPlastic].includes(obj.material)) {
+      if (obj instanceof Reflector) {
+        obj.dispose()
+        return
+      }
+      if (![cloth, timber, masonry, hardware, lightPlastic].includes(obj.material)) {
         obj.material.map?.dispose()
         obj.material.dispose()
       }

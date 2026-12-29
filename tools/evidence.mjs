@@ -22,6 +22,16 @@ const wanted = [
   'short-crawl',
   'verified-lake',
   'stream-close',
+  'rock-release-clear',
+  'ice-reflection',
+  'surveyor',
+  'weather-kit',
+  'camp-geometry',
+  'team-final-lake',
+  'album-restored',
+  'short-snow-clear',
+  'short-storm-clear',
+  'short-crawl-clear',
   'menu-weather',
 ]
 await mkdir(dir, { recursive: true })

@@ -1,11 +1,14 @@
 import * as T from 'three'
+import { Footing, type Obstacle } from '../game/footing'
 import {
   center,
   clamp,
   forest,
   height,
+  inClearing,
   springDistance,
   lakeMask,
+  lakeD,
   mix,
   rng,
   rockField,
@@ -98,7 +101,7 @@ export function mountains(pal: Palette) {
           [-0.069, 0.012, 0.089][l] +
           high * [0.04, 0.91, 0.74][l]
         const h = k === 0 || k === radial ? -radius * 1.6 : y * radius
-        const id = batch.vertex(X, h, Z, X * 0.85 + Z * 0.41, h + Z * 0.18, l, clamp(0.45 + y * 1.91), 0)
+        const id = batch.vertex(X, h, Z, th * radius * 0.92, h + r * 0.31, l, clamp(0.45 + y * 1.91), 0)
         if (k && a) batch.face(id - radial - 2, id - 1, id - radial - 1, id)
       }
     }
@@ -327,15 +330,19 @@ function pine(
 }
 
 const CHUNK = 30
-const columns = [-76, -53, -38, -29, -23, -19, -16, -13, -11, -9.5, -8.2, -7.1, -6.2, -5.4, -4.7, -4.1]
-for (let i = -12; i <= 12; i++) columns.push(i * 0.3)
-columns.push(4.1, 4.7, 5.4, 6.2, 7.1, 8.2, 9.5, 11, 13, 16, 19, 23, 29, 38, 53, 76)
+const grid = [-76, -53, -38, -29, -23, -19, -16, -13, -11, -9.5, -8.2, -7.1, -6.2, -5.4, -4.7, -4.1]
+for (let i = -12; i <= 12; i++) grid.push(i * 0.3)
+grid.push(4.1, 4.7, 5.4, 6.2, 7.1, 8.2, 9.5, 11, 13, 16, 19, 23, 29, 38, 53, 76)
+const lakeGrid = [...grid.filter((x) => x <= 9.5), ...Array.from({ length: 60 }, (_, i) => 10 + 0.8 * i), 76]
 export function landChunk(k: number, pal: Palette) {
+  const solids: Obstacle[] = []
+  let largeEnd = 0
   const floor = new Batch(),
     stones = new Batch(),
     wood = new Batch(),
     leaves = new Batch()
   const base = k * CHUNK
+  const columns = Math.abs(base + CHUNK / 2 - lakeD) < 70 ? lakeGrid : grid
   const rand = rng(k * 948329 + 145902)
   const segs = 72
   for (let j = 0; j <= segs; j++) {
@@ -364,6 +371,7 @@ export function landChunk(k: number, pal: Palette) {
     }
   }
   for (let i = 0; i < 235; i++) {
+    if (i === 50) largeEnd = stones.idx.length
     const d = base + rand() * CHUNK,
       rock = rockField(d),
       snow = snowline(d)
@@ -380,8 +388,10 @@ export function landChunk(k: number, pal: Palette) {
         ? 0.035 + rand() * 0.108
         : 0.09 + rand() ** 1.8 * 0.44
     const r = min(radius, 0.16 + abs(x) * 0.58)
+    if (inClearing(x, d, r + 0.15)) continue
     const h = r * (big ? 0.45 + rand() * (0.69 + rock * 1.04) : 0.32 + rand() * 0.42)
     stone(stones, rand, center(d) + x, y - h * 0.24, -d, r, h, snow)
+    if (h > 0.55) solids.push({ x, d, radius: Math.min(Math.abs(x) - 0.65, r * 0.87 + 0.15) })
     if (r > 0.09) shade(x - 0.25 * r, d - 0.24 * r, r * 1.85, 0.47)
   }
   // Low ledges on the rock climb are solid part of the tread, separate from flank boulders.
@@ -397,8 +407,9 @@ export function landChunk(k: number, pal: Palette) {
     const d = base + rand() * CHUNK
     const x = (rand() > 0.5 ? 1 : -1) * (2.6 + rand() ** 1.1 * 27)
     const woods = forest(d)
-    if (rand() > woods * 0.88 || abs(x) < 3.2) continue
+    if (rand() > woods * 0.88 || abs(x) < 3.2 || inClearing(x, d, 0.65)) continue
     const h = (4.8 + rand() ** 0.73 * 10.8) * (0.43 + 0.57 * woods)
+    solids.push({ x, d, radius: 0.18 + h * 0.032 })
     pine(
       wood,
       leaves,
@@ -413,12 +424,33 @@ export function landChunk(k: number, pal: Palette) {
     shade(x, d, 1.25 + 0.22 * h, 0.31)
     shade(x - 1.25, d - 1.5, 2.8, 0.24, 1.9)
   }
+  const branchEnd = leaves.idx.length
+  if (columns === lakeGrid) {
+    const shoreline = rng(187654)
+    for (let i = 0; i < 280; i++) {
+      const a = shoreline() * TAU
+      const radius = 0.91 + 0.19 * shoreline()
+      const d = lakeD + 29 * radius * sin(a)
+      if (d < base || d >= base + CHUNK) continue
+      const x = 24 + 22 * radius * cos(a) + center(lakeD) - center(d)
+      if (x < 2.5) continue
+      const b = 0.05 + shoreline() ** 2.5 * 1.23
+      const y = height(x, d)
+      stone(stones, shoreline, center(d) + x, y - 0.09, -d, b, b * 0.71, 0.71)
+      shade(x, d, b * 1.22, 0.31)
+    }
+  }
   for (let i = 0; i < 875; i++) {
     const d = base + rand() * CHUNK,
       woods = forest(d),
       snow = snowline(d)
     const x = (rand() > 0.5 ? 1 : -1) * (0.51 + rand() ** 1.74 * 15)
-    if (rand() < snow * 0.97 + rockField(d) * 0.66 || lakeMask(x, d) > 0.28 || springDistance(x, d) < 0.98)
+    if (
+      rand() < snow * 0.97 + rockField(d) * 0.66 ||
+      lakeMask(x, d) > 0.28 ||
+      springDistance(x, d) < 0.98 ||
+      inClearing(x, d, -0.48)
+    )
       continue
     const y = height(x, d) - 0.023
     const size = (0.075 + rand() ** 1.4 * 0.356) * smooth(0.42, 2.05, abs(x)) + 0.045
@@ -445,28 +477,34 @@ export function landChunk(k: number, pal: Palette) {
     if (size > 0.26) shade(x, d, size * 1.6, 0.17)
   }
   const group = new T.Group()
-  group.add(floor.mesh(pal.floor), stones.mesh(pal.stone))
+  const stoneMesh = stones.mesh(pal.stone)
+  const greenery = leaves.p.length ? leaves.mesh(pal.leaves) : null
+  group.add(floor.mesh(pal.floor), stoneMesh)
   if (wood.p.length) group.add(wood.mesh(pal.wood))
-  if (leaves.p.length) group.add(leaves.mesh(pal.leaves))
+  if (greenery) group.add(greenery)
   group.children.forEach((obj) => obj.layers.enable((obj as T.Mesh).material === pal.leaves ? 2 : 1))
-  return group
+  return { group, solids, branchEnd, largeEnd, stoneMesh, greenery }
 }
 export class Terrain {
   root = new T.Group()
-  chunks = new Map<number, T.Group>()
+  readonly footing = new Footing()
+  private chunks = new Map<number, ReturnType<typeof landChunk>>()
   private index = NaN
+  private previousMode = false
   constructor(private pal: Palette) {}
   move(d: number, onscreen = false) {
     const k = Math.floor(d / CHUNK)
-    if (k === this.index) return
+    if (k === this.index && this.previousMode === onscreen) return
     this.index = k
+    this.previousMode = onscreen
     const wanted = onscreen
       ? [k, k + 1, k - 1, k + 2, k - 2, k + 3]
       : [k, k + 1, k - 1, k + 2, k - 2, k + 3, k + 4, k - 3]
     for (const [index, obj] of this.chunks)
       if (!wanted.includes(index)) {
-        obj.removeFromParent()
-        obj.traverse((mesh) => {
+        obj.solids.forEach((o) => this.footing.remove(o))
+        obj.group.removeFromParent()
+        obj.group.traverse((mesh) => {
           if (mesh instanceof T.Mesh) mesh.geometry.dispose()
         })
         this.chunks.delete(index)
@@ -475,7 +513,13 @@ export class Terrain {
       if (!this.chunks.has(index)) {
         const patch = landChunk(index, this.pal)
         this.chunks.set(index, patch)
-        this.root.add(patch)
+        patch.solids.forEach((o) => this.footing.insert(o))
+        this.root.add(patch.group)
       }
+    for (const [i, patch] of this.chunks) {
+      const near = Math.abs(i - k) <= 1
+      patch.stoneMesh.geometry.setDrawRange(0, near ? Infinity : patch.largeEnd)
+      patch.greenery?.geometry.setDrawRange(0, near ? Infinity : patch.branchEnd)
+    }
   }
 }
