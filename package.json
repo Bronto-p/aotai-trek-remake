@@ -12,7 +12,7 @@
     "typecheck": "tsc --noEmit",
     "verify": "npm run typecheck && npm test",
     "dev": "vite --host 127.0.0.1 --strictPort",
-    "build": "vite build",
+    "build": "vite build && node tools/first-frame.mjs",
     "preview": "vite preview --host 127.0.0.1 --strictPort",
     "package:toy": "npm run build && python3 tools/toy.py"
   },

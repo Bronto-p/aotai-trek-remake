@@ -5,6 +5,8 @@ import { budget, capacity, CATEGORIES, grams, issue, ITEMS, total, type Kit } fr
 import { button as b, icon, ib, chips, weatherIcon } from './icons'
 import type { Team } from '../platform/team'
 import { ENDPOINT } from '../platform/team'
+import { titleSource } from '../world/stream'
+
 export const warning = '虚构山地体验，请勿实地穿越'
 const weather = (index: number) =>
   b('weather', WEATHER[index] + icon('down', 14), weatherIcon(index), 'weather')
@@ -19,7 +21,7 @@ export function home(kit: Kit, journal: Journal, mute: boolean) {
     </div>
     <div class="signature">
       <div class="eyebrow"><i></i> 秦 岭 <em></em> 山 地 徒 步</div>
-      <h1><img src="./title.webp" alt="鳌太行记"></h1>
+      <h1><img src="${titleSource()}" width="1110" height="370" alt="鳌太行记"></h1>
       <div class="subline">${icon('ridge', 22)}<span>${extra}</span></div>
     </div>
     <div class="depart">

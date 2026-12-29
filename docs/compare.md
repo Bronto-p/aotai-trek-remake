@@ -77,3 +77,13 @@
 
 站内预览的自有游戏画面
 [全线结算](compare/screens/host-full-clear.webp) · [雪峰](compare/screens/host-full-summit.webp) · [湖岸](compare/screens/host-full-lake-edge.webp) · [现场留影](compare/screens/host-full-wildlife-photo.webp) · [平台能力](compare/screens/host-host-availability.webp)
+
+## 启动与慢网复查
+
+基线问题是标题和材质晚于交互菜单显示。现在构建时将标题与材质首级采样内联到入口，等待该级别完成解码后提交首帧。场景从第一帧起可操作。高清图在 load 事件发生后流式替换。没有使用整幅静态背景代替场景。
+
+在解压副本故意让所有高清图延迟 4.8 秒。输入在 727 ms 就绪，FCP 832 ms，点击挑战时高清图仍为 0/4，界面和 WebGL 正常，高清图随后全部可用。站内新预览从导航起约 1520 ms 可读完整菜单，游戏内部 FCP 508 ms，输入就绪 979 ms。FCP 可包含启动提示，判断可玩时间应看输入就绪与菜单。均为一次可重复的开发环境观测，不能推断所有用户网络。
+
+站内日常风口挑战实际完成，01:07、63 步、0 滑落、内置循迹 01:06。844×390 窗口中本机渲染器最近 600 个活跃帧间隔均值折算为 59.3 fps，P95 为 19.4 ms。窗口尺寸模拟不改变设备类型。
+
+[慢网下的首帧](compare/screens/launch-base.webp) · [高清到达后](compare/screens/launch-ready.webp) · [宿主能力与计时](compare/screens/host-status.webp) · [每日结算](compare/screens/daily.webp)

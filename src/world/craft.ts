@@ -1,12 +1,13 @@
 import * as T from 'three'
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import { cloth, timber, masonry } from './textiles'
 
 export type V = [number, number, number]
 export type Band = [number, number, number, number?, number?]
 export const point = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z)
 export const vec = (p: V) => new T.Vector3(...p)
-import { cloth, timber, masonry } from './textiles'
+
 export const hardware = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0.4 })
 export const lightPlastic = new T.MeshBasicMaterial({ vertexColors: true })
 export const tone = (base: number, k: number) => new T.Color(base).multiplyScalar(k).getHex()

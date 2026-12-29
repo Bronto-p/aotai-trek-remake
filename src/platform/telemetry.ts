@@ -1,0 +1,37 @@
+/** Keeps a few seconds of active renders in memory. No network reporting. */
+export class FrameWindow {
+  private buffer = new Float32Array(600)
+  private last = 0
+  private count = 0
+  private offset = 0
+  sample(now: number, active: boolean) {
+    if (!active) {
+      this.last = 0
+      return
+    }
+    if (this.last > 0 && now > this.last) {
+      this.buffer[this.offset] = now - this.last
+      this.count = Math.min(this.count + 1, this.buffer.length)
+      this.offset = (this.offset + 1) % this.buffer.length
+    }
+    this.last = now
+  }
+  result() {
+    if (this.count < 60) return null
+    const data = this.buffer.slice(0, this.count).sort()
+    const total = data.reduce((s, v) => s + v, 0)
+    return {
+      fps: Math.round((10000 * this.count) / total) / 10,
+      p95: Math.round(data[Math.ceil(0.95 * this.count) - 1] * 10) / 10,
+      ms: Math.round(total),
+      frames: this.count,
+    }
+  }
+}
+export function gameTiming() {
+  const value = (key: string) => performance.getEntriesByName(key)[0]?.startTime
+  const ready = value('input-ready'),
+    paint = value('first-contentful-paint')
+  if (!ready) return '准备中'
+  return '可操作 ' + Math.round(ready) + ' ms' + (paint ? ' · 首屏 ' + Math.round(paint) + ' ms' : '')
+}

@@ -9,21 +9,26 @@ export class Skyfall {
     const random = rng(424412)
     const coords = new Float32Array(5100 * 3)
     for (let i = 0; i < coords.length; i++) coords[i] = random()
+    // A speed derived from initial height would eventually put every particle
+    // into the same horizontal plane. Use a separate stream of samples.
+    const rates = Float32Array.from({ length: 5100 }, () => 1.17 + 0.52 * random())
     const g = new T.BufferGeometry()
     g.setAttribute('position', new T.BufferAttribute(coords, 3))
+    g.setAttribute('pace', new T.BufferAttribute(rates, 1))
     const particle = new T.ShaderMaterial({
       uniforms: { ...pal.u, uScale: { value: 1 } },
       transparent: true,
       depthWrite: false,
       vertexShader: `
-        uniform float uTime,uSnow,uRain,uWind,uScale;
+        attribute float pace;
+        uniform float uTime,uSnow,uRain,uWind,uScale,uDrift;
         varying float vSeed,vRain,vAlpha;
         void main(){
           float seed=fract(dot(position.xy,vec2(17.32,2.316)));
           float rain=step(.5,uRain)*step(seed,uRain);
-          float time=uTime*(1.17+.52*position.y);
+          float time=uTime*pace;
           vec3 size=vec3(23.,12.,21.);
-          vec3 motion=vec3((uWind*2.28+.24)*time,-time*mix(1.26,10.,rain),time*uWind*2.25);
+          vec3 motion=vec3(uDrift*2.28*pace+.24*time,-time*mix(1.26,10.,rain),uDrift*2.25*pace);
           motion.xz+=vec2(sin(time*1.53+seed*41.),cos(time*1.63+seed*120.))*.48*(1.-rain);
           vec3 pos=mod(position*size+motion-cameraPosition+size*.5,size)-size*.5;
           vec4 eye=viewMatrix*vec4(pos+cameraPosition,1.);

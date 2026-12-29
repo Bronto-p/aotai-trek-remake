@@ -59,6 +59,10 @@ export async function can(sdk: Toy | undefined, feature: keyof Toy) {
 }
 export function explainHostError(error: unknown) {
   const problem = error as { type?: string; code?: number }
+  const msg = error instanceof Error ? error.message : typeof error === 'string' ? error : ''
+  if (/toy[_ ]?id.*(?:missing|invalid|not available|为空|不存在|无效)/i.test(msg))
+    return '尚无可用的 Toy 标识'
+  if (/preview|预览/.test(msg)) return '预览环境不可用'
   if (problem?.code === 307044) return '操作频繁，请稍后再试'
   if (error instanceof Error && error.message === '平台响应超时') return error.message
   const reasons: Record<string, string> = {
@@ -69,6 +73,8 @@ export function explainHostError(error: unknown) {
     invalid_param: '请求参数不正确',
     timeout: '平台响应超时',
     http_error: '平台请求失败',
+    network_error: '网络请求未完成',
+    no_toy_id: '尚无可用的 Toy 标识',
   }
   const kind = String(problem?.type || '')
   const reason = Object.hasOwn(reasons, kind) ? reasons[kind] : '服务暂不可用'
