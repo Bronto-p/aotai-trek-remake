@@ -100,3 +100,11 @@
 - 2026-12-29 21:46 · 更新 12 组同尺寸对照，逐一验证尺寸与方向。公开仓库仅保存自有画面。文档相对链接和原始截图、公开图、对照图的尺寸共检查 151 项，无缺失。
 - 2026-12-29 21:49 · 四份 T3 录像共 99140 帧，源时间戳均递增。四段 MP3 完整解码。验收页已在本机生成，47 个章节索引均在有效时长内，38 个媒体与文件引用均可读。轻装站内局标明 08:31 的断段。下一步复核仓库差异，干净安装，重新验证最终提交，确认与站内包逐字节一致。
 - 2026-12-29 21:52 · 按源视频的 1/30000 秒时基逐一完整解码四份录像，全部通过。逐项查看 47 个章节的定位画面，把羚牛、无炉具反馈和夜间扎营等跳转调到实际出现的位置。验收页仅在本机保存，无需额外上传。接下来以最终提交复建并自查 PR。
+- 2026-12-29 21:53 · 65b16da 干净安装后类型检查与 25 组测试通过，静态构建和 ZIP 自检通过，重建包、本机交付副本、站内预览上传原件三者逐字节一致。已创建 [PR #7](https://github.com/Bronto-p/aotai-trek-remake/pull/7)，附 7 张自有实测截图。远端核对前 6 个 PR 均已合并。
+- 2026-12-29 21:54 · PR #7 自查未发现未解决的讨论或失败检查，仓库没有远端 CI。仅补充本日志后，按最新提交再次执行本地验证并 squash 合并，实际合并记录以 PR 链接为准。B 站仅生成预览，不发布、不提交。后续验收仍需真机、有效 Toy 标识和获准的联机域名。
+
+## 交付索引
+
+[体验评测 #1](https://github.com/Bronto-p/aotai-trek-remake/pull/1) · [山队服务 #2](https://github.com/Bronto-p/aotai-trek-remake/pull/2) · [行程与存档 #3](https://github.com/Bronto-p/aotai-trek-remake/pull/3) · [三维客户端 #4](https://github.com/Bronto-p/aotai-trek-remake/pull/4) · [场景与交互 #5](https://github.com/Bronto-p/aotai-trek-remake/pull/5) · [首帧优化 #6](https://github.com/Bronto-p/aotai-trek-remake/pull/6) · [短局入口和实测 #7](https://github.com/Bronto-p/aotai-trek-remake/pull/7)
+
+[最终对比和验收记录](compare.md) · [本机启动](../README.md) · [联机服务](../server/README.md) · [素材制作](art-direction.md)
