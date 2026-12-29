@@ -163,3 +163,35 @@ test('offline or rejected storage keeps the playable local copy and blocks an un
   assert.match(other.status, /失败/)
   assert.equal(new Journal().resume?.d, 603)
 })
+test('preview can report disabled writes without losing the local score and can reconnect later', async () => {
+  storage()
+  let support = false
+  let stored: Record<string, string> = {}
+  const sdk = testSDK({
+    async isSupport(key) {
+      return support || !['setCloudStorage', 'submitScore'].includes(key)
+    },
+    async setCloudStorage(items) {
+      stored = items
+    },
+    async getRankList() {
+      throw { type: 'unsupported' }
+    },
+  })
+  const h = new Host()
+  await h.connect(sdk)
+  await assert.rejects(h.rank(2, 'all'), /未开放/)
+  await assert.rejects(h.submit(2, 192, '雪坡'), /暂不可用/)
+  const j = new Journal()
+  const r = start(0)
+  r.d = 205.25
+  j.record(r)
+  await j.open(sdk)
+  assert.equal(await j.sync(true), false)
+  assert.match(j.status, /只读/)
+  assert.deepEqual(stored, {})
+  support = true
+  assert.equal(await j.sync(true), true)
+  assert.equal(JSON.parse(stored[RUNKEY]).data, encodeRun(r))
+  assert.equal(j.resume?.d, 205.25)
+})

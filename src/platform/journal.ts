@@ -1,5 +1,5 @@
-import { can, limit, type Toy } from './host'
-import { bytes, decodeRun, encodeRun, moreRecent, parseEntry, type Entry } from '../game/save'
+import { can, explainHostError, limit, type Toy } from './host'
+import { bytes, decodeRun, encodeRun, moreRecent, parseEntry } from '../game/save'
 import { countBits, score, type Run } from '../game/run'
 import type { Mode } from '../game/land'
 
@@ -77,7 +77,8 @@ export class Journal {
   private sending = false
   private queue = false
   private lastWrite = 0
-  private failedReads = 0
+  private reading = false
+  private retryAt = 0
   private ready = false
   private timer?: ReturnType<typeof setTimeout>
   onChange?: () => void
@@ -95,12 +96,15 @@ export class Journal {
     return log && run
   }
   async open(sdk: Toy) {
+    if (this.reading || Date.now() < this.retryAt) return
+    this.reading = true
     this.sdk = sdk
-    if (!(await can(sdk, 'getCloudStorage')) || !(await can(sdk, 'setCloudStorage'))) {
-      this.update('仅本机存档')
-      return
-    }
     try {
+      this.ready = false
+      if (!(await can(sdk, 'getCloudStorage'))) {
+        this.update('当前环境未开放云档')
+        return
+      }
       const cloud = await limit(sdk.getCloudStorage([RUNKEY, BOOKKEY]))
       const old = parseEntry(cloud[RUNKEY])
       const b = readBook(cloud[BOOKKEY])
@@ -112,13 +116,19 @@ export class Journal {
         daily: Math.max(this.book.daily, b.daily),
         total: Math.max(this.book.total, b.total),
       }
-      this.ready = true
+      this.ready = await can(sdk, 'setCloudStorage')
       const localOk = this.persist()
+      if (!this.ready) {
+        this.update('云档只读，进度保存在本机')
+        return
+      }
       this.update(!localOk ? '本机存储受限' : old && this.entry === old ? '已读取云档' : '云端已连接')
       if (this.queue || (this.entry && this.entry.stamp !== (old?.stamp ?? 0))) await this.sync()
-    } catch {
-      this.failedReads++
-      this.update('未读到云档，仅保存到本机')
+    } catch (e) {
+      if ((e as { code?: number })?.code === 307044) this.retryAt = Date.now() + 30000
+      this.update('云档 · ' + explainHostError(e))
+    } finally {
+      this.reading = false
     }
   }
   award(i: number) {
@@ -170,9 +180,19 @@ export class Journal {
   }
   async sync(force = false) {
     this.queue = true
-    if (!this.sdk) return false
+    if (!this.sdk) {
+      if (force) this.update('仅本机存档，未连接平台')
+      return false
+    }
+    if (Date.now() < this.retryAt) {
+      if (force) this.update('操作频繁，请稍后再试')
+      return false
+    }
     if (!this.ready) {
-      if (force && this.failedReads) await this.open(this.sdk)
+      if (force) {
+        await this.open(this.sdk)
+        return this.status === '云档已同步'
+      }
       return false
     }
     if (this.sending) return false
@@ -201,8 +221,8 @@ export class Journal {
       this.update(this.entry?.stamp === stamp ? '云档已同步' : '新进度已存本机')
       return true
     } catch (e) {
-      if ((e as { code: number })?.code === 307044) this.lastWrite += 23000
-      this.update('同步失败，已保留本机进度')
+      if ((e as { code: number })?.code === 307044) this.retryAt = Date.now() + 30000
+      this.update('同步失败 · ' + explainHostError(e))
       return false
     } finally {
       this.sending = false

@@ -8,8 +8,7 @@ import {
   clamp,
   forest,
   height,
-  lakeD,
-  lakeLevel,
+  inLake,
   mix,
   MODES,
   type Mode,
@@ -336,7 +335,7 @@ export function tick(r: Run, k: Keys, dt: number, posts: Post[] = []) {
     notice(r, ZONES[current][0] + '  ·  ' + ZONES[current][3], 'good', 4.2)
   }
   if (r.returning && r.d <= r.retreatTo + 0.25) r.result = 'retreat'
-  if (long && Math.abs(r.d - lakeD) < 30 && height(r.x, r.d) < lakeLevel) {
+  if (long && inLake(r.x, r.d)) {
     r.swim += dt
     r.wet = 100
     r.temp -= dt * 0.12

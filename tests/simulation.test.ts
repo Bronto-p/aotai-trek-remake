@@ -136,3 +136,19 @@ test('save roundtrip is compact, resumes without held controls, and ignores corr
   assert.equal(parseEntry(JSON.stringify({ ...e, data: 'garbled' })), undefined)
   assert.throws(() => encodeRun(start(0, pack(), 0, true)))
 })
+
+test('walking below the lake elevation on dry ground never counts as submersion', () => {
+  const r = start(0)
+  r.d = lakeD - 43
+  r.auto = true
+  for (let i = 0; i < 2700; i++) {
+    tick(r, idle, 1 / 60)
+    assert.equal(r.swim, 0, 'Unexpected wet feet at ' + km(r.d).toFixed(2) + ' km')
+  }
+  assert(r.d > lakeD + 30)
+  r.auto = false
+  r.x = 15
+  r.d = lakeD
+  tick(r, idle, 0.02)
+  assert(r.swim > 0)
+})

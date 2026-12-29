@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#152026">
+  <title>鳌太行记 · 山地徒步</title>
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <script src="//s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js" async></script>
+  <style>
+    html,body{margin:0;overflow:hidden;height:100%;background:#152026;color:#fff;font-family:system-ui,sans-serif}
+    #view{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
+    #wake{display:grid;place-items:center;align-content:center;gap:14px;position:fixed;inset:0;color:#f6e0ba;letter-spacing:.18em;font-size:15px;background:radial-gradient(ellipse at 50% 0,#385262,#101e25)}
+    #wake i{width:96px;height:2px;background:linear-gradient(90deg,#fff0,#efa650,#fff0);background-size:60% 100%;background-repeat:no-repeat;animation:r 1.5s infinite ease-in-out}
+    @keyframes r{from{background-position:-150% 0}to{background-position:250% 0}}
+  </style>
+</head>
+<body>
+  <canvas id="view" aria-label="三维山地场景"></canvas>
+  <main id="app"></main>
+  <div id="wake" role="status"><img src="./mark.svg" alt="" height="60" width="60">鳌太行记<i></i></div>
+  <script type="module" src="./src/main.ts"></script>
+</body>
+</html>
