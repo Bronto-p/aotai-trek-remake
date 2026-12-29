@@ -224,6 +224,7 @@ export class Hands {
     }
     this.group.traverse((o) => {
       o.renderOrder = 6
+      o.layers.set(4)
       o.frustumCulled = false
     })
   }

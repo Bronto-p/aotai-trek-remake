@@ -68,7 +68,8 @@ export class Controls {
       } else if (
         !e.repeat &&
         commands[e.code] &&
-        (this.allowed() || ['Escape', 'KeyI', 'KeyN', 'KeyT', 'KeyH', 'KeyM', 'KeyJ'].includes(e.code))
+        (this.allowed() ||
+          ['Escape', 'KeyI', 'KeyN', 'KeyT', 'KeyH', 'KeyM', 'KeyJ', 'KeyZ'].includes(e.code))
       ) {
         e.preventDefault()
         this.invoke(commands[e.code])

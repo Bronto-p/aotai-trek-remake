@@ -8,6 +8,7 @@ import { Hiker, Hands, type Animation } from './hiker'
 import { Places } from './landmarks'
 import { Skyfall } from './weather'
 import { Traces } from './traces'
+import { Takin } from './takin'
 
 export type SceneName = 'home' | 'kit' | 'atlas' | 'film' | 'play' | 'preview'
 export interface Shot {
@@ -37,6 +38,8 @@ export class Stage {
   private prints = new Traces()
   private actor = new Hiker(COATS[0])
   private arms = new Hands(COATS[0])
+  private encounter?: Hiker
+  private takin?: Takin
   private visitors = new Map<string, { actor: Hiker; d: number; x: number; gait: number; speed: number }>()
   private last = ''
   private clock = 0
@@ -47,6 +50,8 @@ export class Stage {
   constructor(canvas: HTMLCanvasElement) {
     this.world = new Alpine(canvas)
     this.flurry = new Skyfall(this.world.pal)
+    this.flurry.flurry.layers.set(4)
+    this.flurry.glass.layers.set(4)
     this.landmarks = new Places(this.world.pal)
     this.world.scene.add(
       this.flurry.flurry,
@@ -69,12 +74,20 @@ export class Stage {
     this.world.scale = 1
     this.world.resize()
   }
-  private prepareColor(coat: number) {
-    if (this.actor.color === COATS[coat]) return
+  private prepareColor(coat: number, run: Run | undefined) {
+    const hue =
+      !run || wears(run, Gear.Shell)
+        ? COATS[coat]
+        : wears(run, Gear.Down)
+          ? 0x214d63
+          : wears(run, Gear.Fleece)
+            ? 0x8d6746
+            : 0x525b65
+    if (this.actor.color === hue) return
     this.actor.dispose()
     this.arms.dispose()
-    this.actor = new Hiker(COATS[coat])
-    this.arms = new Hands(COATS[coat])
+    this.actor = new Hiker(hue)
+    this.arms = new Hands(hue)
     this.world.scene.add(this.actor.root)
     this.world.camera.add(this.arms.group)
   }
@@ -180,7 +193,7 @@ export class Stage {
       this.prints.clear()
       this.prevRun = state
     }
-    this.prepareColor(state?.kit.coat ?? shot.coat)
+    this.prepareColor(state?.kit.coat ?? shot.coat, state)
     const aspect = w.camera.aspect,
       portrait = aspect < 0.86
     const wide = aspect > 1.95
@@ -334,6 +347,46 @@ export class Stage {
     this.landmarks.group.visible = shot.name !== 'home' && shot.name !== 'kit'
     this.flurry.update(w.canvas.height, state?.hp ?? 100, state?.temp ?? 37)
     this.others(state, team, dt)
+    // Both sides of the ridge feature the same surveyor. Stop waving once
+    // the encounter has been resolved, but keep the character in the scene.
+    const trailPosition = state?.d ?? lens.d
+    const meetAt = [4, 10].find((i) => Math.abs(at(i) - trailPosition) < 37)
+    if (!mode && !state?.online && meetAt !== undefined && this.landmarks.group.visible) {
+      if (!this.encounter) {
+        this.encounter = new Hiker(COATS[2])
+        this.world.scene.add(this.encounter.root)
+      }
+      const completed = !!((state?.story ?? 0) & (meetAt === 4 ? 1 : 2))
+      const ahead = at(meetAt) - trailPosition
+      this.encounter.root.visible = true
+      this.encounter.animate({
+        d: at(meetAt) + 1.3,
+        x: -1.31,
+        yaw: Math.PI - 0.43,
+        gait: 0,
+        weight: 0,
+        time: t,
+        poles: true,
+        brace: false,
+        climb: false,
+        crawl: false,
+        wave: !completed && ahead > 0 && ahead < 12 && Math.sin(t * 1.25) > -0.18,
+      })
+    } else if (this.encounter) this.encounter.root.visible = false
+    if (!mode && !state?.online && Math.abs(trailPosition - at(6)) < 39 && this.landmarks.group.visible) {
+      if (!this.takin) {
+        this.takin = new Takin()
+        this.world.scene.add(this.takin.root)
+      }
+      this.takin.root.visible = true
+      this.takin.update(
+        dt,
+        trailPosition,
+        shot.name === 'atlas' ||
+          shot.name === 'film' ||
+          !!(state?.visits && state.visits & 2 && at(6) - state.d > 5.6)
+      )
+    } else if (this.takin) this.takin.root.visible = false
     w.render(lens, dt, weather, hour, state?.lamp, wind, shot.name === 'home', instant)
     this.tagsFor(state, team)
   }

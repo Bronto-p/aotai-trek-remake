@@ -1,4 +1,5 @@
 import { POSTS, STATIONS, type Post } from '../../shared/protocol'
+import type { Move } from './footing'
 import { active, Gear as G, grams, has, type Kit, pack } from './equipment'
 import {
   along,
@@ -227,7 +228,7 @@ export function turnBack(r: Run) {
 export const inBand = (r: Run) =>
   Math.abs(r.balance - r.target) < 0.23 + 0.05 * (2 - r.kit.difficulty) + (wears(r, G.Poles) ? 0.055 : 0)
 export const exposed = (r: Run) => ['crag', 'snow', 'wind'].includes(biome(worldD(r), r.mode))
-export function tick(r: Run, k: Keys, dt: number, posts: Post[] = []) {
+export function tick(r: Run, k: Keys, dt: number, posts: Post[] = [], resolve?: Move) {
   if (r.result || r.camp || dt <= 0) return
   r.time += dt
   if (r.note && (r.note.life -= dt) <= 0) r.note = undefined
@@ -251,7 +252,7 @@ export function tick(r: Run, k: Keys, dt: number, posts: Post[] = []) {
     r.assistTime += dt
   }
   r.weather = weatherNow(r)
-  r.minute += dt * (long ? (s.light ? 0.85 : 1.35) : 0.52)
+  if (!r.online) r.minute += dt * (long ? (s.light ? 0.85 : 1.35) : 0.52)
   const env = air(r)
   const slope = height(r.x, d + 0.5) - height(r.x, d - 0.5)
   const f = assist ? (r.returning ? -1 : 1) : k.forward
@@ -320,10 +321,16 @@ export function tick(r: Run, k: Keys, dt: number, posts: Post[] = []) {
     vx += Math.sin(r.time * 0.5) * 0.074
   if (windRun && wants && !assist) vx += gust * (crouch ? 0.05 : 0.36)
   if (r.mode === 4) speed *= 0.73 + 0.43 * Math.sin(r.gait * 2 * Math.PI) ** 2
-  if (r.mode > 0) r.x = clamp(r.x + vx * speed * dt, -4.7, 4.7)
-  else r.x = clamp(r.x + vx * speed * dt, -21, 21)
-  r.d = clamp(r.d + vd * speed * dt, 0, MODES[r.mode].length)
-  r.moving = Math.hypot(vx, vd) * speed
+  const dx = vx * speed * dt,
+    dd = vd * speed * dt
+  const base = worldD(r)
+  const [nextX, nextD] = resolve && (dx || dd) ? resolve(r.x, base, dx, dd) : [r.x + dx, base + dd]
+  const limit = r.mode ? 4.7 : 21
+  const oldX = r.x,
+    oldD = r.d
+  r.x = clamp(nextX, -limit, limit)
+  r.d = clamp(nextD - MODES[r.mode].start, 0, MODES[r.mode].length)
+  r.moving = Math.hypot(r.x - oldX, r.d - oldD) / dt
   if (r.moving < 0.01) r.moving = 0
   r.gait += (r.moving * dt) / (r.mode === 4 ? 0.48 : climb ? 0.59 : 0.98)
   r.steps = Math.floor(r.gait)

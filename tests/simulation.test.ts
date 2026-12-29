@@ -152,3 +152,29 @@ test('walking below the lake elevation on dry ground never counts as submersion'
   tick(r, idle, 0.02)
   assert(r.swim > 0)
 })
+test('proximity gates encounters and supplies, and wildlife observations survive a reload', () => {
+  const a = start(0)
+  a.d = at(3) - 26
+  assert.doesNotMatch(explore(a), /找到了/)
+  a.d = at(3) - 4
+  assert.match(explore(a), /找到了/)
+  a.d = at(6) - 9
+  toggleAuto(a)
+  assert.match(explore(a), /羚牛/)
+  assert(!a.auto)
+  const restored = decodeRun(encodeRun(a))!
+  assert.equal(restored.visits & 2, 2)
+  assert.doesNotMatch(explore(restored), /已记下/)
+})
+test('online camp actions do not shift the shared time for one member', () => {
+  const a = start(0, pack(), 0, true)
+  a.minute = 1172
+  pitchTent(a)
+  rest(a, false)
+  stove(a, 'soup')
+  assert.match(rest(a, true), /共用/)
+  assert.equal(a.minute, 1172)
+  a.camp = false
+  tick(a, still(), 1 / 30)
+  assert.equal(a.minute, 1172)
+})

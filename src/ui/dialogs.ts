@@ -59,6 +59,10 @@ export function guide(page: number) {
     ['循迹和取景', 'F 开关循迹，V 切换三种镜头，H 隐藏界面。触屏可轻点前进或按住摇杆控制方向。'],
     ['物资与装备', 'I 背包，1–4 切换外套、抓绒、羽绒和登山杖。E 吃燕麦棒，R 喝水，Q 喝姜茶。'],
     ['探索与暂停', 'X 调查，T 扎营，N 记录仪，L 头灯，U 信号棒，Esc 暂停。按 M 查看行程，J 打开山队。'],
+    [
+      '山间留影',
+      '按 Z 拍摄明信片。触屏可在暂停菜单选择净屏，再点快门。图鉴和观景模式也能拍照，最多保留 12 张，只存在本机。',
+    ],
   ]
   const travel = [
     [
@@ -217,14 +221,14 @@ export function campView(r: Run) {
     return dialog(
       '选择营地',
       `<div class="safety">${icon('tent', 42)}<h3>${ZONES[segment(r.d)][0]}</h3>
-    <p>${why || '这里可以搭起帐篷。搭帐消耗 4 点体力和 12 分钟山中时间。'}</p>
+    <p>${why || (r.online ? '搭帐消耗 4 点体力，山队共享同一时钟。' : '这里可以搭起帐篷。搭帐消耗 4 点体力和 12 分钟山中时间。')}</p>
     <p>${clock(r.minute)}　·　${WEATHER[r.weather]}　·　风速 ${air(r).wind.toFixed(1)} m/s</p></div>`,
       b('continue', '继续走') + b('pitch', '搭帐篷', 'tent', 'primary', why ? 'disabled' : '')
     )
   return dialog(
     '篷内休整',
     `<p>${clock(r.minute)} · 体力 ${Math.round(r.stamina)} · 燃气还可用 ${r.fuel} 次</p>
-    <div class="tool-grid">${b('rest', '小憩', 'clock')}${b('sleep', '睡到清晨', 'sleep')}${b('cook:water', '融雪', 'drop')}
+    <div class="tool-grid">${b('rest', '小憩', 'clock')}${r.online ? b('team', '山队', 'party') : b('sleep', '睡到清晨', 'sleep')}${b('cook:water', '融雪', 'drop')}
     ${b('cook:soup', '热汤', 'bowl')}${b('cook:dry', '烘干', 'fire')}${b('inventory', '背包', 'bag')}</div>`,
     b('packtent', '收帐出发', 'route', 'primary'),
     '',
@@ -278,7 +282,7 @@ export function profile(r: Run, tracker = false) {
     b('continue', '收起', 'check', 'primary')
   )
 }
-export function result(r: Run, j: Journal, status: string) {
+export function result(r: Run, j: Journal, status: string, awards: string[]) {
   const win = r.result === 'finish'
   const title =
     r.result === 'finish'
@@ -314,6 +318,7 @@ export function result(r: Run, j: Journal, status: string) {
     ${r.mode ? Math.round(r.best) + ' m' : km(r.best).toFixed(1) + ' km'}</div>
     <p>${r.daily ? '每日 · ' : ''}${MODES[r.mode].title}　·　${DIFFICULTY[r.kit.difficulty]}</p>
     <div class="result-data">${items.map(([name, v]) => '<div><b>' + v + '</b><small>' + name + '</small></div>').join('')}</div>
+    ${awards.length ? '<div class="unlocked">' + icon('medal', 17) + awards.map(escapeText).join(' · ') + '</div>' : ''}
     ${detail ? unavailable(detail) : win && !r.online ? row('本次 ' + score(r) + ' 分 · 最高 ' + j.book.best[r.mode], b('submit', status || '同步成绩', 'trophy', 'txt', status ? 'disabled' : '')) : ''}</div>`,
     b('home', '回首页') +
       (!r.online ? b('again', '再来一次', 'sync', 'primary') : '') +
@@ -350,7 +355,9 @@ export function rankView(j: Journal, i: Mode, period: number, rows?: Row[], why 
 }
 export function social(t: Team, tab: number) {
   const me = t.me!
-  const online = [...t.hikers.values()].filter((h) => h.online).sort((a, c) => c.merit - a.merit || c.d - a.d)
+  const online = [...t.hikers.values()]
+    .filter((h) => h.online)
+    .sort((a, c) => c.merit - a.merit || a.name.localeCompare(c.name, 'zh'))
   const item =
     tab === 0
       ? `<div class="tool-grid posts">${POSTS.map((v, i) => b('build:' + i, v, ['lamp', 'tent', 'rope', 'tea'][i])).join('')}</div>
@@ -366,9 +373,11 @@ export function social(t: Team, tab: number) {
                   1 +
                   '　' +
                   escapeText(h.name) +
-                  ' <small>' +
+                  ' <small><span data-distance="' +
+                  escapeText(h.id) +
+                  '">' +
                   km(h.d).toFixed(1) +
-                  ' km · ' +
+                  ' km</span> · ' +
                   h.merit +
                   ' 分</small>',
                 h.id === me.id

@@ -1463,7 +1463,7 @@ input[type='range'] {
 .unhide {
   display: none;
 }
-.zen .in-game > :not(.look):not(.unhide) {
+.zen .in-game > :not(.look):not(.unhide):not(.shutter) {
   display: none;
 }
 .zen .unhide {
@@ -1727,7 +1727,7 @@ input[type='range'] {
     padding: 7px 12px;
   }
   .load-bottom .primary {
-    min-height: 42px;
+    min-height: 44px;
   }
   .heading h2 {
     font-size: 21px;
@@ -2367,7 +2367,7 @@ input[type='range'] {
   }
   .load-bottom button,
   .load-bottom .primary {
-    min-height: 43px;
+    min-height: 44px;
   }
   .lobby {
     top: calc(var(--t) + 62px);
@@ -2393,14 +2393,14 @@ input[type='range'] {
     padding: 0;
   }
   .lobby-buttons button {
-    min-height: 42px;
+    min-height: 44px;
   }
   .join {
     margin: 7px 0;
   }
   .join input,
   .join button {
-    height: 43px;
+    height: 44px;
   }
 }
 @media (max-height: 540px) {
@@ -2828,5 +2828,175 @@ input[type='range'] {
   }
   .prep .portrait-controls:not(.zoomed .portrait-controls) .colors {
     display: none;
+  }
+}
+.unlocked {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px;
+  color: var(--gold);
+  font-size: 13px;
+}
+@media (max-height: 510px) {
+  .results .body {
+    padding-block: 10px;
+  }
+  .results .big {
+    font-size: 30px;
+  }
+  .results .summary p {
+    margin-top: 1px;
+  }
+  .results .result-data {
+    margin: 8px 0 2px;
+    padding: 9px 0;
+  }
+  .results .row {
+    min-height: 44px;
+    padding: 0;
+    font-size: 13px;
+  }
+  .unlocked {
+    padding: 3px;
+  }
+}
+.shutter {
+  display: none;
+}
+.zen .shutter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: absolute;
+  bottom: calc(var(--b) + 18px);
+  left: 50%;
+  transform: translateX(-50%);
+}
+.shutter button {
+  background: var(--glass);
+  border: 1px solid var(--line);
+}
+.photo-key,
+.shutter [data-act='shoot'] {
+  color: var(--gold);
+  border-color: #ffdc98a8;
+  box-shadow: 0 0 0 3px #ffdc9825;
+}
+.print {
+  display: block;
+  width: 100%;
+  max-height: calc(100dvh - 200px - var(--t) - var(--b));
+  object-fit: contain;
+}
+.modal.album {
+  width: min(795px, 95%);
+}
+.contact-sheet {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(132px, 42%), 1fr));
+  gap: 12px;
+}
+.miniature {
+  padding: 0;
+  overflow: hidden;
+  background: #07151a;
+  min-width: 0;
+}
+.miniature img {
+  display: block;
+  object-fit: contain;
+  width: 100%;
+  max-height: 207px;
+}
+@media (max-width: 490px) {
+  .frame-nav {
+    gap: 8px;
+  }
+  .reel {
+    min-width: 0;
+  }
+  .gallery .weather {
+    font-size: 12px;
+    gap: 4px;
+    padding-inline: 8px;
+  }
+}
+/* The full-width half-screen logotype is decorative. Let contacts fall through
+   to the sound, settings and orientation buttons painted behind its top edge. */
+.signature {
+  pointer-events: none;
+}
+.corner-tools {
+  z-index: 1;
+}
+#app .chips button,
+#app .steps button,
+#app .colors button,
+#app .vitals,
+#app input[type='range'] {
+  min-height: 44px;
+}
+#app .steps button,
+#app .colors button {
+  min-width: 44px;
+  width: 44px;
+}
+#app .chips button {
+  min-width: 44px;
+}
+#app .row .chips button {
+  padding-inline: 8px;
+}
+#app .portrait-controls > .colors {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+@media (max-width: 660px) {
+  #app .portrait-controls {
+    left: calc(var(--l) + 10px);
+    right: calc(var(--r) + 10px);
+    padding: 0 3px;
+    gap: 2px;
+  }
+  #app .colors button {
+    width: clamp(34px, 11.28vw, 44px);
+    min-width: 0;
+  }
+  .gallery .reel {
+    min-width: 0;
+  }
+  .gallery .frame-nav {
+    gap: 7px;
+  }
+}
+@media (max-width: 660px) and (max-height: 540px) {
+  #app:not(.zoomed) .prep .portrait-controls {
+    left: auto;
+  }
+  #app .filters .chips button {
+    min-width: 0;
+  }
+  #app .load-bottom button,
+  #app .lobby button {
+    min-height: 44px;
+  }
+  .load-top {
+    padding-top: 3px;
+  }
+  #app .filters .chips {
+    gap: 0;
+  }
+}
+@media (min-width: 661px) and (max-height: 540px) {
+  #app .portrait-controls {
+    max-width: 38%;
+  }
+  #app .load-top {
+    padding-top: 4px;
+  }
+  #app .filters button {
+    min-height: 44px;
   }
 }

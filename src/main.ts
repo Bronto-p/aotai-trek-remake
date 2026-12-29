@@ -1,6 +1,6 @@
 import './ui/style.css'
 import { CALLS, STARTS, type Notice } from '../shared/protocol'
-import { MODES, biome, clamp, type Mode } from './game/land'
+import { MODES, ZONES, alt, at, segment, biome, clamp, km, type Mode } from './game/land'
 import { change, Gear, issue, pack } from './game/equipment'
 import { notice, score, start, tick, toggleAuto, turnBack, type Run } from './game/run'
 import { drinkTea, explore, meet, pitchTent, point, rest, storyAt, stove, use } from './game/actions'
@@ -10,6 +10,8 @@ import { Journal, dayKey, dailyMode } from './platform/journal'
 import { Team } from './platform/team'
 import { Controls } from './platform/controls'
 import { Soundscape } from './platform/sound'
+import { Album } from './platform/album'
+import { albumView } from './ui/photos'
 import { home, quick, gear, lobby, gallery } from './ui/screens'
 import { preferences, remember, settingsView, touchMode } from './ui/settings'
 import { hud, updateHud } from './ui/hud'
@@ -67,6 +69,29 @@ let prev = performance.now(),
   demoTime = 0
 let stage: Stage
 const top = () => panels.at(-1) || ''
+const endAwards: string[] = []
+const album = new Album()
+let roster = ''
+function rosterKey() {
+  const self = team.me
+  return [
+    team.posts.length,
+    self?.tea,
+    self?.wood,
+    self?.thanks,
+    ...[...team.hikers.values()].filter((h) => h.online).map((h) => h.id + '-' + h.merit),
+  ].join(':')
+}
+let viewed = 0,
+  removing = false
+function capture() {
+  if (!stage.ready) return toast('正在准备场景')
+  const onTrail = page === 'play' ? r : undefined
+  const d = onTrail ? MODES[onTrail.mode].start + onTrail.d : at(area)
+  const name = onTrail?.mode ? MODES[onTrail.mode].title : ZONES[segment(d)][0]
+  stage.render(0, shot, r, team)
+  void album.capture(canvas, name, alt(d)).then(toast)
+}
 function toast(text: string) {
   clearTimeout(notifyTimer)
   toastEl.textContent = text
@@ -126,6 +151,9 @@ function showPanel(keep = false) {
   let body = ''
   const name = top()
   switch (name) {
+    case 'album':
+      body = albumView(album, viewed, removing)
+      break
     case 'guide':
       body = modal.guide(helpPage)
       break
@@ -158,6 +186,7 @@ function showPanel(keep = false) {
       body = modal.rankView(journal, board, period, ranks, rankInfo)
       break
     case 'team':
+      roster = rosterKey()
       if (team.me) body = modal.social(team, teamTab)
       break
     case 'lost':
@@ -195,11 +224,12 @@ function showPanel(keep = false) {
         body = modal.profile(r, name === 'tracker')
         break
       case 'end':
-        body = modal.result(r, journal, submitState)
+        body = modal.result(r, journal, submitState, endAwards)
         break
     }
   overlay.innerHTML = body
   const el = document.getElementById('dialog-body')
+  if (el && keep) el.style.animation = 'none'
   if (el) el.scrollTop = scroll
   app.classList.toggle('covered', !!name)
   pageEl.inert = !!name
@@ -292,10 +322,12 @@ function begin(mode: Mode, daily = false, online = false, restore?: Run) {
   if (online && team.me) {
     run.x = team.me.x
     run.d = team.me.d
+    run.minute = team.minute
   }
   run.auto = false
   r = run
   finished = false
+  endAwards.length = 0
   submitState = ''
   lastSave = run.time
   lastSeen = run.seen
@@ -319,6 +351,8 @@ function beginSafe(what: string) {
 function end() {
   if (!r?.result || finished) return
   finished = true
+  clearTimeout(notifyTimer)
+  toastEl.classList.remove('show')
   controls.release()
   hudHidden = false
   app.classList.remove('zen')
@@ -418,6 +452,35 @@ function act(command: string) {
     return
   }
   switch (cmd) {
+    case 'shoot':
+      capture()
+      return
+    case 'album':
+      viewed = 0
+      removing = false
+      void album.open().then(() => push('album'))
+      return
+    case 'card':
+    case 'forget':
+      viewed = i
+      removing = cmd === 'forget'
+      showPanel()
+      return
+    case 'discard':
+      if (top() === 'album' && removing && viewed === i)
+        void album.remove(i).then((ok) => {
+          if (!ok) {
+            toast('未能移除，请稍后再试')
+            return
+          }
+          viewed = 0
+          removing = false
+          if (top() === 'album') showPanel()
+        })
+      return
+    case 'photo':
+      if (!top() && (play || page === 'cinema' || page === 'atlas')) capture()
+      return
     case 'back':
       back()
       return
@@ -634,7 +697,6 @@ function act(command: string) {
       continuePlay()
       return
     case 'hide':
-    case 'photo':
       if (top()) continuePlay()
       hudHidden = !hudHidden
       app.classList.toggle('zen', hudHidden)
@@ -710,6 +772,7 @@ function act(command: string) {
       }
       {
         const msg = explore(r)
+        if (r.visits & 2) journal.award(20)
         if (msg.startsWith('融雪')) journal.award(4)
         respond(msg)
       }
@@ -799,9 +862,21 @@ team.onPacket = (msg: Notice) => {
     if (msg.op === 'tea' && msg.from === team.id) journal.award(18)
   }
   if (team.count > 1) journal.award(16)
-  if (top() === 'team' && msg.op !== 'call') showPanel(true)
+  if (top() === 'team') {
+    if (rosterKey() !== roster) showPanel(true)
+    else if (teamTab === 2 && msg.op === 'delta') {
+      for (const h of msg.updated) {
+        const distance = overlay.querySelector<HTMLElement>('[data-distance="' + CSS.escape(h.id) + '"]')
+        const value = km(h.d).toFixed(1) + ' km'
+        if (distance && distance.textContent !== value) distance.textContent = value
+      }
+    }
+  }
 }
-journal.onAward = (name) => toast('成就 · ' + name)
+journal.onAward = (name) => {
+  if (finished && r?.result) endAwards.push(name)
+  else toast('成就 · ' + name)
+}
 journal.onChange = () => {
   const el = document.getElementById('sync-state')
   if (el) el.textContent = journal.status
@@ -810,6 +885,7 @@ journal.onChange = () => {
 function background() {
   controls.release()
   if (page === 'play' && r && !r.result) {
+    if (r.online && team.status === 'open') r.minute = team.minute
     if (!top()) push('pause')
     if (!r.mode && !r.online) journal.record(r, true)
   }
@@ -887,6 +963,7 @@ canvas.addEventListener('webglcontextrestored', () => {
 })
 
 function update(now: number, dt: number) {
+  if (page === 'play' && r?.online && !r.result && team.status === 'open') r.minute = team.minute
   if (page === 'cinema' && !top() && (filmTime += dt) > 10) act('next')
   if (page === 'demo' && r) {
     demoTime += dt
@@ -914,7 +991,7 @@ function update(now: number, dt: number) {
       let left = dt
       while (left > 0.000001) {
         const step = Math.min(left, 1 / 45)
-        tick(r, key, step, team.posts)
+        tick(r, key, step, team.posts, stage.world.terrain.footing.resolve)
         left -= step
       }
       if (r.result) {
@@ -952,7 +1029,9 @@ function update(now: number, dt: number) {
     }
   }
 }
-let lastDraw = 0
+let lastDraw = 0,
+  nextDraw = 0,
+  previousCap = 0
 function frame(now: number) {
   const dt = clamp((now - prev) / 1000, 0, 0.22)
   prev = now
@@ -960,10 +1039,18 @@ function frame(now: number) {
   if (!document.hidden) {
     if (active()) stage.world.tune(dt)
     update(now, dt)
-    if (now - lastDraw >= 1000 / limit - 1.5 || !lastDraw) {
+    // Keep a fixed cadence on 90/120 Hz screens. Using the latest real frame
+    // as the deadline causes a single late callback to shift every later frame.
+    if (limit !== previousCap) {
+      previousCap = limit
+      nextDraw = now
+    }
+    if (now >= nextDraw - 1) {
       const elapsed = lastDraw ? clamp((now - lastDraw) / 1000, 0, 0.16) : 0
       stage.render(elapsed, shot, r, team)
       lastDraw = now
+      const step = 1000 / limit
+      nextDraw = now - nextDraw > step ? now + step : nextDraw + step
       sound.update(r, !!top(), now)
     }
   }

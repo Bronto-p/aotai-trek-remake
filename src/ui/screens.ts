@@ -91,10 +91,10 @@ export function gear(k: Kit, cat: number) {
 }
 export function gallery(i: number, film: boolean, w: number) {
   return `<div class="screen gallery"><div class="look" data-control="look"></div>
-    ${heading(film ? '山间放映' : '地貌图鉴', 'home', weather(w))}
+    ${heading(film ? '山间放映' : '地貌图鉴', 'home', ib('album', '本机相册', 'film') + weather(w))}
     <div class="caption"><small>${String(i + 1).padStart(2, '0')} / 24　 ·　${Math.round(alt(at(i)))} m</small>
       <h2>${ZONES[i][0]}</h2><p>${ZONES[i][3]}</p>
-      <div class="frame-nav">${ib('prev', '上一处', 'back')}<div class="reel"><i style="width:${((i + 1) / 24) * 100}%"></i></div>${ib('next', '下一处', 'next')}${ib(film ? 'atlas' : 'cinema', film ? '打开图鉴' : '进入观景', film ? 'map' : 'film')}</div>
+      <div class="frame-nav">${ib('prev', '上一处', 'back')}<div class="reel"><i style="width:${((i + 1) / 24) * 100}%"></i></div>${ib('next', '下一处', 'next')}${ib(film ? 'atlas' : 'cinema', film ? '打开图鉴' : '进入观景', film ? 'map' : 'play')}${ib('shoot', '拍摄明信片', 'camera', 'photo-key')}</div>
     </div></div>`
 }
 export function lobby(team: Team, k: Kit, station: number) {

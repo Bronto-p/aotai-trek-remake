@@ -1,6 +1,6 @@
 import { ITEMS, Gear as G } from './equipment'
 import { air, inBag, notice, wears, worldD, type Run } from './run'
-import { biome, clamp, height, segment, snowline, ZONES } from './land'
+import { at, biome, clamp, height, segment, snowline, ZONES } from './land'
 
 export function drinkTea(r: Run) {
   r.thirst = Math.max(0, r.thirst - 32)
@@ -107,12 +107,12 @@ export const STORIES = [
 export function storyAt(r: Run) {
   return r.mode || r.online
     ? -1
-    : STORIES.findIndex((s, i) => s.section === segment(r.d) && !(r.story & (1 << i)))
+    : STORIES.findIndex((s, i) => Math.abs(at(s.section) - r.d) < 12 && !(r.story & (1 << i)))
 }
 export function meet(r: Run, i: number, accept: boolean) {
   if (i < 0 || storyAt(r) !== i) return
   r.story |= 1 << i
-  if (!accept) return notice(r, '你挥手作别，继续赶路。')
+  if (!accept) return notice(r, '你继续赶路。')
   const ev = STORIES[i]
   if (r.kit.counts[ev.item] < ITEMS[ev.item][4]) {
     r.kit.counts[ev.item]++
@@ -122,7 +122,9 @@ export function meet(r: Run, i: number, accept: boolean) {
 export function point(r: Run) {
   if (r.mode) return ''
   const i = segment(r.d)
+  if (!r.online && r.d > at(6) - 15 && r.d < at(6) - 5.6 && !(r.visits & 2)) return '观察羚牛'
   if (storyAt(r) >= 0) return '走近看看'
+  if (Math.abs(at(i) - r.d) > 14) return snowline(r.d) > 0.7 ? '收集积雪' : '观察四周'
   if ([1, 10, 18].includes(i)) return '接水'
   if ([3, 13, 21].includes(i) && !(r.found & (1 << i))) return '搜索木箱'
   if (i === 15 && !(r.visits & 1)) return '进屋休息'
@@ -134,6 +136,13 @@ export function explore(r: Run) {
   const i = segment(r.d),
     c = r.kit.counts
   if (r.mode) return MODAL_HELP
+  if (point(r) === '观察羚牛') {
+    r.visits |= 2
+    r.auto = false
+    r.returning = false
+    return '羚牛抬起头来。双峰肩的观察已记下。'
+  }
+  if (Math.abs(at(i) - r.d) > 14) return snowline(r.d) > 0.7 ? stove(r, 'water') : ZONES[i][3]
   if ([1, 10, 18].includes(i)) {
     if (!inBag(r, G.Filter)) return '缺少净水器，先使用背包里的水'
     c[G.Water] = Math.max(c[G.Water], r.kit.light ? 3 : 4)
@@ -152,7 +161,7 @@ export function explore(r: Run) {
     r.temp = 36.8
     r.wet = 0
     r.stamina = 100
-    r.minute += 45
+    if (!r.online) r.minute += 45
     r.hp = Math.min(100, r.hp + 20)
     return '木屋里火还旺，身上重新暖了起来'
   }
@@ -176,7 +185,7 @@ export function pitchTent(r: Run) {
   if (reason) return reason
   r.camp = true
   r.tents++
-  r.minute += 12
+  if (!r.online) r.minute += 12
   r.stamina = Math.max(0, r.stamina - 4)
   r.auto = false
   r.moving = 0
@@ -184,11 +193,12 @@ export function pitchTent(r: Run) {
   return '帐篷搭好了'
 }
 export function rest(r: Run, sleep: boolean) {
+  if (r.online && sleep) return '山队共用时钟，不能单独跳到清晨'
   if (sleep && (!r.camp || !inBag(r, G.Bag))) return '过夜需要帐篷和睡袋'
   const tod = r.minute % 1440
   if (sleep && tod >= 375 && tod < 1020) return '傍晚五点后可以睡到天亮'
   const elapsed = sleep ? (tod >= 1020 ? 1440 - tod + 375 : 375 - tod) : r.camp ? 60 : 20
-  r.minute += elapsed
+  if (!r.online) r.minute += elapsed
   r.stamina = Math.min(100, r.stamina + (sleep ? 100 : r.camp ? 64 : 31))
   r.hunger = clamp(r.hunger + elapsed * 0.034, 0, 100)
   r.thirst = clamp(r.thirst + elapsed * 0.039, 0, 100)
@@ -200,7 +210,7 @@ export function rest(r: Run, sleep: boolean) {
     r.dryAt = 0
     r.lamp = false
   }
-  return sleep ? '清晨的光落上篷顶' : '休息了 ' + Math.ceil(elapsed) + ' 分钟'
+  return r.online ? '已原地休整' : sleep ? '清晨的光落上篷顶' : '休息了 ' + Math.ceil(elapsed) + ' 分钟'
 }
 export function stove(r: Run, action: 'water' | 'dry' | 'soup') {
   if (!inBag(r, G.Stove) || !r.fuel) return '缺少炉具或燃气'
@@ -225,6 +235,6 @@ export function stove(r: Run, action: 'water' | 'dry' | 'soup') {
   }
   r.fuel--
   r.kit.counts[G.Fuel] = Math.ceil(r.fuel / 6)
-  r.minute += 8
+  if (!r.online) r.minute += 8
   return action === 'water' ? '融雪装满了一瓶水' : action === 'dry' ? '衣服烘干了' : '喝完热汤，身体暖了起来'
 }

@@ -90,8 +90,8 @@ export class Soundscape {
       const values = {
         'first-light': this.music * (1 - risk) * 0.58,
         'thin-air': this.music * risk * 0.41,
-        canopy: f * 0.53 * this.fx,
-        gale: (1 - f * 0.78) * (r?.weather === 5 ? 0.58 : 0.245) * this.fx,
+        canopy: f * 1.23 * this.fx,
+        gale: (1 - f * 0.78) * (r?.weather === 5 ? 1.08 : 0.45) * this.fx,
       }
       this.mix.gain.setTargetAtTime(this.muted ? 0 : 0.81, ac.currentTime, 0.04)
       this.layers.forEach((g, name) => g.gain.setTargetAtTime(values[name] * main, ac.currentTime, 0.61))
