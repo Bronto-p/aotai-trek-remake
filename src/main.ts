@@ -251,6 +251,39 @@ function disarm() {
   r.auto = false
   r.returning = false
 }
+function previewMode(i: number) {
+  if (page !== 'quick' || top() || i === choice) return
+  choice = i
+  shot.area = i
+  pageEl
+    .querySelectorAll<HTMLElement>('[data-mode]')
+    .forEach((btn) => btn.classList.toggle('chosen', Number(btn.dataset.mode) === i))
+  pageEl.querySelector('.quick-text span')!.textContent = MODES[i].goal
+  pageEl.querySelector('.quick-text p')!.textContent = MODES[i].hint
+}
+const browse = (step: number) => previewMode(((choice - 1 + step + 4) % 4) + 1)
+let swipe = 0
+let hovered = 0
+pageEl.addEventListener(
+  'pointerdown',
+  () => {
+    swipe = 0
+  },
+  true
+)
+pageEl.addEventListener('pointerover', (e) => {
+  if (page !== 'quick' || e.pointerType !== 'mouse') return
+  const btn = (e.target as Element).closest<HTMLElement>('[data-mode]')
+  if (!btn) return
+  clearTimeout(hovered)
+  hovered = window.setTimeout(() => {
+    if (btn.matches(':hover') && btn.isConnected) previewMode(Number(btn.dataset.mode))
+  }, 125)
+})
+pageEl.addEventListener('focusin', (e) => {
+  const mode = (e.target as HTMLElement)?.dataset?.mode
+  if (mode) previewMode(Number(mode))
+})
 function turn(x: number, y: number) {
   const rate = 0.0013 + prefs.sensitivity * 0.000061
   if (page === 'play' && r) {
@@ -259,13 +292,20 @@ function turn(x: number, y: number) {
     if (Math.abs(x) > 2 || Math.abs(y) > 2) disarm()
   }
   if (page === 'gear' || page === 'atlas' || page === 'cinema') shot.orbit += x * rate * 1.6
+  if (page === 'quick' && Number.isFinite(swipe)) {
+    swipe += x
+    if (Math.abs(swipe) > 42) {
+      browse(swipe < 0 ? 1 : -1)
+      swipe = NaN
+    }
+  }
 }
 const controls = new Controls(
   active,
   act,
   turn,
   disarm,
-  () => !top() && (active() || ['gear', 'atlas', 'cinema'].includes(page)),
+  () => !top() && (active() || ['gear', 'atlas', 'cinema', 'quick'].includes(page)),
   () => sound.unlock()
 )
 function go(to: Page) {
@@ -502,14 +542,14 @@ function act(command: string) {
     case 'lobby':
       beginSafe('lobby')
       return
-    case 'choose':
-      choice = i
-      redraw()
+    case 'browse':
+      browse(i)
       return
     case 'daily':
       beginSafe('daily')
       return
     case 'begin':
+      choice = i
       beginSafe(arg)
       return
     case 'gear':
@@ -1047,7 +1087,6 @@ function frame(now: number) {
   prev = now
   const limit = top() ? 24 : page === 'play' ? 60 : 36
   if (!document.hidden) {
-    if (active()) stage.world.tune(dt)
     update(now, dt)
     // Keep a fixed cadence on 90/120 Hz screens. Using the latest real frame
     // as the deadline causes a single late callback to shift every later frame.
@@ -1057,6 +1096,7 @@ function frame(now: number) {
     }
     if (now >= nextDraw - 1) {
       const elapsed = lastDraw ? clamp((now - lastDraw) / 1000, 0, 0.16) : 0
+      stage.world.tune(active() ? performanceWindow.interval : 0)
       stage.render(elapsed, shot, r, team)
       performanceWindow.sample(performance.now(), active())
       lastDraw = now

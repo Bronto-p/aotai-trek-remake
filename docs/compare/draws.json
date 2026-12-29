@@ -1,0 +1,85 @@
+{
+  "environment": "Apple M3 Pro · T3 内置浏览器 · DPR 2 · 非手机实测",
+  "units": "时间以 ms 计，尺寸为 CSS px，视频变化数另算。FPS 为活跃帧绘制记录或 WebGL 提交频率。",
+  "archive": "f1390d41a28d4186af9915b2038be368110986f89913b5df351b678335ec32ae",
+  "local": {
+    "entryBytes": 1000395,
+    "inputReady": 548,
+    "firstScene": 548,
+    "firstContentfulPaint": 764,
+    "detailSettled": 823,
+    "forest": {
+      "dpr": 2,
+      "fps": 60.01,
+      "height": 720,
+      "max": 35,
+      "n": 1680,
+      "p50": 16.6,
+      "p95": 18.5,
+      "p99": 19.6,
+      "secs": 27.98,
+      "slow": 0,
+      "width": 1280,
+      "canvas": [1697, 954],
+      "units": "secs 按秒，n 为每个浏览器动画周期记录的第一次索引绘制次数，slow 为超过 42 ms 的次数",
+      "input": "W 0 到 3.8 km"
+    }
+  },
+  "preview": {
+    "size": [844, 390],
+    "outside": {
+      "firstPaint": 660,
+      "load": 1796,
+      "firstReadableMenu": 1863
+    },
+    "inside": {
+      "inputReady": 1182,
+      "firstContentfulPaint": 660
+    },
+    "renderWindow": 600,
+    "rock": [
+      {
+        "sample": "开场",
+        "fps": 56.6,
+        "p95": 25.2
+      },
+      {
+        "sample": "从暂停恢复",
+        "fps": 54.5,
+        "p95": 19
+      }
+    ]
+  },
+  "prior": [
+    {
+      "prefix": "a909baa0",
+      "stage": "岩隙，录屏并调整窗口",
+      "fps": 44.6,
+      "p95": 35.7
+    },
+    {
+      "prefix": "a909baa0",
+      "stage": "岩隙，固定窗口，自动",
+      "fps": 46.7,
+      "p95": 30.6
+    },
+    {
+      "prefix": "a909baa0",
+      "stage": "岩隙，固定窗口，省电",
+      "fps": 58.4,
+      "p95": 25.3
+    },
+    {
+      "prefix": "a909baa0",
+      "stage": "岩隙，恢复自动",
+      "fps": 58.7,
+      "p95": 25.2
+    },
+    {
+      "prefix": "29d423ab",
+      "stage": "岩隙，固定窗口，自动",
+      "fps": 58.6,
+      "p95": 25.1
+    }
+  ]
+}

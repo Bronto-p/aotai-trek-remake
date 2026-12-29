@@ -53,14 +53,16 @@ export function quick(i: number) {
   return `<div class="screen quick subpage"><div class="look" data-control="look"></div>
     ${heading('短程挑战', 'home', b('daily', '每日 · ' + MODES[daily].title, 'sun', 'daily'))}
     <div class="select-mode">
-    <div class="challenges" role="group" aria-label="选择挑战">${MODES.slice(1)
+    <div class="briefing">
+      <div class="quick-text" aria-live="polite"><span>${choice.goal}</span><p>${choice.hint}</p></div>
+      <div class="browse">${ib('browse:-1', '上一个预览', 'back')}<span>预览</span>${ib('browse:1', '下一个预览', 'next')}</div>
+    </div>
+    <div class="challenges" role="group" aria-label="点选后直接开始挑战">${MODES.slice(1)
       .map(
         (m, j) =>
-          `<button class="challenge ${i === j + 1 ? 'chosen' : ''}" data-act="choose:${j + 1}" aria-pressed="${i === j + 1}">${icon(m.icon, 27)}<b>${m.title}</b><small>${m.length} m</small></button>`
+          `<button class="challenge ${i === j + 1 ? 'chosen' : ''}" data-act="begin:${j + 1}" data-mode="${j + 1}" aria-label="${m.title} ${m.length} m，开始挑战">${icon(m.icon, 27)}<b>${m.title}</b><small>${m.length} m</small><i>${icon('play', 15)}</i></button>`
       )
       .join('')}</div>
-    <div class="quick-text"><span>${choice.goal}</span><p>${choice.hint}</p></div>
-    ${b('begin:' + i, '开始挑战' + icon('arrow', 20), '', 'primary')}
     </div>
   </div>`
 }
