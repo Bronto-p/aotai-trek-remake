@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+release/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+*.tsbuildinfo
+docs/original/
+docs/bilibili-preview/
+docs/compare/private/
+*.har
+*.trace.zip
