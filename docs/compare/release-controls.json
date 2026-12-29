@@ -1,0 +1,1025 @@
+{
+  "method": "tools/controls.mjs · inspectLocalJourney · CSS px, center hit test · minimum 44 × 44 · @ suffix marks scrollTop in CSS px",
+  "views": [
+    {
+      "size": "390x420",
+      "scene": "home",
+      "visibleControls": 13,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x420",
+      "scene": "weather",
+      "visibleControls": 8,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x420",
+      "scene": "guide",
+      "visibleControls": 5,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x420",
+      "scene": "guide@183",
+      "visibleControls": 5,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x420",
+      "scene": "guide@218",
+      "visibleControls": 5,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x420",
+      "scene": "guide@411",
+      "visibleControls": 5,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x420",
+      "scene": "medals",
+      "visibleControls": 1,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x420",
+      "scene": "rank",
+      "visibleControls": 10,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x420",
+      "scene": "settings",
+      "visibleControls": 12,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x420",
+      "scene": "lobby",
+      "visibleControls": 12,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x420",
+      "scene": "atlas",
+      "visibleControls": 7,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x420",
+      "scene": "gear",
+      "visibleControls": 21,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x420",
+      "scene": "quick",
+      "visibleControls": 8,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x420",
+      "scene": "browsed",
+      "visibleControls": 8,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x420",
+      "scene": "hud",
+      "visibleControls": 11,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x420",
+      "scene": "pause",
+      "visibleControls": 9,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x420",
+      "scene": "body",
+      "visibleControls": 3,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x420",
+      "scene": "inventory",
+      "visibleControls": 12,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x420",
+      "scene": "inventory@183",
+      "visibleControls": 12,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x420",
+      "scene": "inventory@218",
+      "visibleControls": 12,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x420",
+      "scene": "inventory@1373",
+      "visibleControls": 12,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x420",
+      "scene": "tools",
+      "visibleControls": 12,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x420",
+      "scene": "tools@183",
+      "visibleControls": 12,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x420",
+      "scene": "tools@218",
+      "visibleControls": 12,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x420",
+      "scene": "tools@221",
+      "visibleControls": 12,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x420",
+      "scene": "map",
+      "visibleControls": 2,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x420",
+      "scene": "journey",
+      "visibleControls": 13,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x420",
+      "scene": "journeyPause",
+      "visibleControls": 14,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x844",
+      "scene": "home",
+      "visibleControls": 13,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x844",
+      "scene": "weather",
+      "visibleControls": 8,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x844",
+      "scene": "guide",
+      "visibleControls": 5,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x844",
+      "scene": "guide@17",
+      "visibleControls": 5,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x844",
+      "scene": "medals",
+      "visibleControls": 1,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x844",
+      "scene": "rank",
+      "visibleControls": 10,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x844",
+      "scene": "settings",
+      "visibleControls": 18,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x844",
+      "scene": "lobby",
+      "visibleControls": 12,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x844",
+      "scene": "atlas",
+      "visibleControls": 7,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x844",
+      "scene": "gear",
+      "visibleControls": 33,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x844",
+      "scene": "quick",
+      "visibleControls": 8,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x844",
+      "scene": "browsed",
+      "visibleControls": 8,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x844",
+      "scene": "hud",
+      "visibleControls": 11,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x844",
+      "scene": "pause",
+      "visibleControls": 9,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x844",
+      "scene": "body",
+      "visibleControls": 5,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x844",
+      "scene": "inventory",
+      "visibleControls": 18,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x844",
+      "scene": "inventory@183",
+      "visibleControls": 17,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x844",
+      "scene": "inventory@218",
+      "visibleControls": 18,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x844",
+      "scene": "inventory@1017",
+      "visibleControls": 17,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x844",
+      "scene": "tools",
+      "visibleControls": 15,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x844",
+      "scene": "map",
+      "visibleControls": 2,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x844",
+      "scene": "journey",
+      "visibleControls": 13,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "390x844",
+      "scene": "journeyPause",
+      "visibleControls": 14,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "844x390",
+      "scene": "home",
+      "visibleControls": 13,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "844x390",
+      "scene": "weather",
+      "visibleControls": 8,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "844x390",
+      "scene": "guide",
+      "visibleControls": 5,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "844x390",
+      "scene": "guide@183",
+      "visibleControls": 5,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "844x390",
+      "scene": "guide@218",
+      "visibleControls": 5,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "844x390",
+      "scene": "guide@393",
+      "visibleControls": 5,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "844x390",
+      "scene": "medals",
+      "visibleControls": 1,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "844x390",
+      "scene": "rank",
+      "visibleControls": 10,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "844x390",
+      "scene": "settings",
+      "visibleControls": 12,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "844x390",
+      "scene": "lobby",
+      "visibleControls": 12,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "844x390",
+      "scene": "atlas",
+      "visibleControls": 7,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "844x390",
+      "scene": "gear",
+      "visibleControls": 29,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "844x390",
+      "scene": "quick",
+      "visibleControls": 8,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "844x390",
+      "scene": "browsed",
+      "visibleControls": 8,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "844x390",
+      "scene": "hud",
+      "visibleControls": 11,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "844x390",
+      "scene": "pause",
+      "visibleControls": 9,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "844x390",
+      "scene": "body",
+      "visibleControls": 3,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "844x390",
+      "scene": "inventory",
+      "visibleControls": 11,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "844x390",
+      "scene": "inventory@183",
+      "visibleControls": 11,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "844x390",
+      "scene": "inventory@218",
+      "visibleControls": 12,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "844x390",
+      "scene": "inventory@1403",
+      "visibleControls": 11,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "844x390",
+      "scene": "tools",
+      "visibleControls": 11,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "844x390",
+      "scene": "tools@183",
+      "visibleControls": 11,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "844x390",
+      "scene": "tools@218",
+      "visibleControls": 12,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "844x390",
+      "scene": "tools@251",
+      "visibleControls": 11,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "844x390",
+      "scene": "map",
+      "visibleControls": 2,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "844x390",
+      "scene": "journey",
+      "visibleControls": 13,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "844x390",
+      "scene": "journeyPause",
+      "visibleControls": 14,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "1280x720",
+      "scene": "home",
+      "visibleControls": 13,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "1280x720",
+      "scene": "weather",
+      "visibleControls": 8,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "1280x720",
+      "scene": "guide",
+      "visibleControls": 5,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "1280x720",
+      "scene": "guide@110",
+      "visibleControls": 5,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "1280x720",
+      "scene": "medals",
+      "visibleControls": 1,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "1280x720",
+      "scene": "rank",
+      "visibleControls": 10,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "1280x720",
+      "scene": "settings",
+      "visibleControls": 17,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "1280x720",
+      "scene": "lobby",
+      "visibleControls": 12,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "1280x720",
+      "scene": "atlas",
+      "visibleControls": 7,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "1280x720",
+      "scene": "gear",
+      "visibleControls": 35,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "1280x720",
+      "scene": "quick",
+      "visibleControls": 8,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "1280x720",
+      "scene": "browsed",
+      "visibleControls": 8,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "1280x720",
+      "scene": "hud",
+      "visibleControls": 7,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "1280x720",
+      "scene": "pause",
+      "visibleControls": 9,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "1280x720",
+      "scene": "body",
+      "visibleControls": 5,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "1280x720",
+      "scene": "inventory",
+      "visibleControls": 15,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "1280x720",
+      "scene": "inventory@183",
+      "visibleControls": 15,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "1280x720",
+      "scene": "inventory@218",
+      "visibleControls": 16,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "1280x720",
+      "scene": "inventory@1164",
+      "visibleControls": 15,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "1280x720",
+      "scene": "tools",
+      "visibleControls": 15,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "1280x720",
+      "scene": "map",
+      "visibleControls": 2,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "1280x720",
+      "scene": "journey",
+      "visibleControls": 9,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    },
+    {
+      "size": "1280x720",
+      "scene": "journeyPause",
+      "visibleControls": 14,
+      "blocked": [],
+      "small": [],
+      "clipped": [],
+      "offscreen": [],
+      "xOverflow": []
+    }
+  ]
+}
