@@ -2,12 +2,26 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { LENGTH } from '../shared/protocol'
 import { Gear as G, pack, change, issue, total, ITEMS, budget } from '../src/game/equipment'
-import { air, countBits, start, still, tick, toggleAuto, turnBack, wears, type Run } from '../src/game/run'
+import {
+  air,
+  countBits,
+  start,
+  still,
+  surge,
+  SURGE,
+  tick,
+  toggleAuto,
+  turnBack,
+  wears,
+  type Run,
+} from '../src/game/run'
 import { explore, meet, pitchTent, rest, stove, use } from '../src/game/actions'
 import { bytes, decodeRun, encodeRun, moreRecent, parseEntry } from '../src/game/save'
 import { at, km, lakeD } from '../src/game/land'
 
 const idle = still()
+/** Follows the track and braces when a gust or loose foothold is announced, as the HUD asks. */
+const attentive = (r: Run) => ({ ...idle, grip: surge(r) > SURGE })
 function supplies(r: Run) {
   if (r.temp < 36.1 && !wears(r, G.Down)) use(r, G.Down)
   if (r.stamina < 9) rest(r, false)
@@ -31,7 +45,7 @@ test('the full fictional traverse can be completed on each difficulty with suppl
     const r = start(0, pack(false, level))
     toggleAuto(r)
     while (!r.result && r.time < 1400) {
-      tick(r, idle, 1 / 30)
+      tick(r, attentive(r), 1 / 30)
       supplies(r)
     }
     assert.equal(r.result, 'finish')
@@ -64,13 +78,23 @@ test('all challenges progress from input and finish at equivalent timings at 30 
       for (let i = 0; i < hz; i++) tick(r, idle, 1 / hz)
       assert.equal(r.d, 0)
       toggleAuto(r)
-      while (!r.result && r.time < 140) tick(r, idle, 1 / hz)
+      while (!r.result && r.time < 140) tick(r, attentive(r), 1 / hz)
       assert.equal(r.result, 'finish')
       assert.throws(() => encodeRun(r))
       return r.time
     })
     assert(Math.abs(times[0] - times[1]) < 0.4)
   }
+})
+test('auto-walk is safe when relaxed, but ignoring gusts breaks it on the harder difficulties', () => {
+  for (const mode of [1, 3] as const)
+    for (const level of [0, 1, 2]) {
+      const r = start(mode, pack(false, level))
+      r.auto = true
+      while (!r.result && r.auto && r.time < 140) tick(r, idle, 1 / 30)
+      assert.equal(r.result === 'finish', level === 0)
+      assert.equal(r.slips, level === 0 ? 0 : 1)
+    }
 })
 test('manual balance, forward input and grip reduce slipping', () => {
   const a = start(1),

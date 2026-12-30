@@ -183,7 +183,7 @@ export function air(r: Run) {
   const wind =
     (1 - forest(d) * 0.65) *
     (3 + snowline(d) * 5 + (weather === 5 ? 11 : weather === 2 ? 6 : 1)) *
-    (0.88 + 0.23 * Math.sin(r.time * 1.4) + 0.11 * Math.cos(r.time * 0.67))
+    (0.9 + 0.19 * surge(r))
   const degrees =
     7.5 -
     (altitude - 2450) * 0.0067 +
@@ -228,6 +228,12 @@ export function turnBack(r: Run) {
 export const inBand = (r: Run) =>
   Math.abs(r.balance - r.target) < 0.23 + 0.05 * (2 - r.kit.difficulty) + (wears(r, G.Poles) ? 0.055 : 0)
 export const exposed = (r: Run) => ['crag', 'snow', 'wind'].includes(biome(worldD(r), r.mode))
+/** Strength of the gust or loose footing at this moment. Peaks near 1.9, and `ahead` looks into the future. */
+export const surge = (r: Run, ahead = 0) => {
+  const t = r.time + ahead
+  return Math.sin(t * 1.31 + r.daily * 0.04) + 0.62 * Math.sin(t * 2.7) + 0.33 * Math.sin(worldD(r) * 0.86)
+}
+export const SURGE = 0.85
 export function tick(r: Run, k: Keys, dt: number, posts: Post[] = [], resolve?: Move) {
   if (r.result || r.camp || dt <= 0) return
   r.time += dt
@@ -244,7 +250,7 @@ export function tick(r: Run, k: Keys, dt: number, posts: Post[] = [], resolve?: 
   const level = s.difficulty
   const rate = [0.64, 1, 1.36][level]
   const assist = r.auto
-  const crouch = k.crouch || k.grip || (assist && hazard)
+  const crouch = k.crouch || k.grip
   r.held = crouch
   if (assist) {
     r.yaw = mix(r.yaw, 0, clamp(dt * 5))
@@ -278,8 +284,7 @@ export function tick(r: Run, k: Keys, dt: number, posts: Post[] = [], resolve?: 
     (r.altitudeRisk > 60 ? 0.7 : 1) *
     (r.justSlipped > 0 ? 0.27 : 1)
   r.justSlipped = Math.max(0, r.justSlipped - dt)
-  const gust =
-    Math.sin(r.time * 1.31 + r.daily * 0.04) + 0.62 * Math.sin(r.time * 2.7) + 0.33 * Math.sin(d * 0.86)
+  const gust = surge(r)
   if (hazard) {
     r.target = 0.55 * Math.sin(r.time * 0.88 + r.daily * 0.11) + 0.17 * Math.sin(r.time * 1.7)
     if (assist) {
@@ -294,18 +299,39 @@ export function tick(r: Run, k: Keys, dt: number, posts: Post[] = [], resolve?: 
     const gripped = crouch || post?.kind === 2
     if (!r.stable) speed *= gripped ? 0.72 : 0.37
     if (windRun) speed *= clamp(1 - 0.29 * Math.max(0, gust), 0.48, 1)
-    const danger =
-      (r.stable ? -0.85 : 0.39) + (gripped ? -0.35 : 0.16) + (windRun ? 0.07 : 0) + (r.stamina < 4 ? 0.12 : 0)
+    // Following the track keeps the rhythm but cannot feel a gust coming. The
+    // walker has to brace through it, except on the most relaxed difficulty.
+    const danger = assist
+      ? gust > SURGE && !gripped
+        ? [0.16, 0.95, 1.3][level]
+        : gripped
+          ? -0.9
+          : -0.07
+      : (r.stable ? -0.85 : 0.39) +
+        (gripped ? (r.stable ? -0.35 : -0.21) : 0.16) +
+        (windRun ? 0.07 : 0) +
+        (r.stamina < 4 ? 0.12 : 0)
     r.stress = clamp(r.stress + dt * (wants ? danger : -0.37), 0, 1.1)
     if (r.stress >= 1) {
       r.stress = 0
       r.slips++
       r.justSlipped = 1.1
       r.balance = 0
-      r.d = Math.max(0, r.d - (inBag(r, G.Rope) ? 0.9 : 2.4))
+      r.d = Math.max(0, r.d - (inBag(r, G.Rope) ? 1.2 : 3.4))
       r.hp -= rate * (wears(r, G.Spikes) ? 2.2 : 5)
+      r.stamina = Math.max(0, r.stamina - 9 * rate)
+      const broken = r.auto && !r.returning
+      if (broken) r.auto = false
       if (r.slips % 3 === 0 && long && !wears(r, G.Spikes)) r.leg = true
-      notice(r, r.leg ? '脚踝受伤，用敷料固定' : '打滑了，按住稳身再前进', 'alert')
+      notice(
+        r,
+        r.leg
+          ? '脚踝受伤，用敷料固定'
+          : broken
+            ? '被带倒了，循迹中断。遇风先按住稳身'
+            : '打滑了，按住稳身再前进',
+        'alert'
+      )
     }
   } else {
     r.balance *= Math.exp(-dt * 5)

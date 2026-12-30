@@ -1,7 +1,7 @@
 import { COATS, CALLS } from '../../shared/protocol'
 import { at, biome, center, clamp, height, mix, MODES, type Mode } from '../game/land'
 import { Gear } from '../game/equipment'
-import { air, wears, worldD, type Run } from '../game/run'
+import { air, surge, wears, worldD, type Run } from '../game/run'
 import type { Team } from '../platform/team'
 import { Alpine, type Lens } from './scene'
 import { Hiker, Hands, type Animation } from './hiker'
@@ -38,7 +38,8 @@ export class Stage {
   private landmarks: Places
   private prints = new Traces()
   private actor = new Hiker(COATS[0])
-  private arms = new Hands(COATS[0])
+  private arms?: Hands
+  private dye: number = COATS[0]
   private encounter?: Hiker
   private takin?: Takin
   private visitors = new Map<string, { actor: Hiker; d: number; x: number; gait: number; speed: number }>()
@@ -62,7 +63,14 @@ export class Stage {
       this.actor.root,
       this.prints.mesh
     )
+  }
+  /** First-person arms are finely sculpted, so they wait until they are about to be seen. */
+  prepareHands() {
+    if (this.arms?.color === this.dye) return this.arms
+    this.arms?.dispose()
+    this.arms = new Hands(this.dye)
     this.world.camera.add(this.arms.group)
+    return this.arms
   }
   get ready() {
     return (
@@ -85,13 +93,11 @@ export class Stage {
           : wears(run, Gear.Fleece)
             ? 0x8d6746
             : 0x525b65
+    this.dye = hue
     if (this.actor.color === hue) return
     this.actor.dispose()
-    this.arms.dispose()
     this.actor = new Hiker(hue)
-    this.arms = new Hands(hue)
     this.world.scene.add(this.actor.root)
-    this.world.camera.add(this.arms.group)
   }
   private walkCamera(r: Run, follow: number, bob: boolean) {
     const cam = this.world.camera,
@@ -317,6 +323,7 @@ export class Stage {
         brace: state.held,
         climb: local === 'crag',
         crawl: state.mode === 4,
+        lean: local === 'wind' ? clamp(0.65 + 0.3 * surge(state)) : 0,
       })
       lens = this.walkCamera(state, follow, shot.bob)
       if (state.camp) Object.assign(lens, { yaw: 0, pitch: -0.15, eye: 1.3 })
@@ -340,15 +347,17 @@ export class Stage {
       }
       this.prints.mark(state)
     }
-    this.arms.group.visible = !!state && !actor && !state.camp
+    const handsOn = !!state && !actor && !state.camp
+    if (handsOn) this.prepareHands()
+    if (this.arms) this.arms.group.visible = handsOn
     this.actor.root.visible = actor
     if (actor) this.actor.animate(a)
     w.pal.u.footprint.value.set(center(a.d) + a.x, -a.d, a.crawl ? 1.02 : 2.12, actor ? 1 : 0)
-    if (this.arms.group.visible && state) this.arms.animate(state, aspect, t)
+    if (handsOn && state) this.arms!.animate(state, aspect, t)
     const mode = state?.mode ?? (shot.name === 'preview' ? (shot.area as Mode) : 0)
     this.landmarks.update(state ? worldD(state) : lens.d, mode, state, state?.online ? team.posts : [])
     this.landmarks.group.visible = shot.name !== 'home' && shot.name !== 'kit'
-    this.flurry.update(w.canvas.height, state?.hp ?? 100, state?.temp ?? 37)
+    this.flurry.update(w.canvas.width, w.canvas.height, state?.hp ?? 100, state?.temp ?? 37)
     this.others(state, team, dt)
     // Both sides of the ridge feature the same surveyor. Stop waving once
     // the encounter has been resolved, but keep the character in the scene.

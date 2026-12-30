@@ -285,14 +285,73 @@ export function hood(color: number) {
   made(g, new Cut().line([0, 0.162, -0.167], [0, 0.162, -0.169], 0.012, 0xfff5bb), lightPlastic)
   return g
 }
+/** Shell sleeve from the glove (y 0) to the elbow (y 1), creased where the arm bends and at the cuff. */
+function sleeve(color: number, side: number, fine: boolean) {
+  const a = new Cut()
+  const rows = fine ? 64 : 18,
+    around = fine ? 44 : 14
+  const g = new T.BufferGeometry(),
+    v: number[] = [],
+    idx: number[] = []
+  const crease = (x: number) => 1 - Math.abs(Math.sin(x))
+  for (let j = 0; j <= rows; j++) {
+    const t = 0.1 + (j / rows) * 0.93
+    const near = Math.exp(-(((t - 0.17) / 0.12) ** 2)),
+      bend = Math.exp(-(((t - 0.93) / 0.2) ** 2))
+    const base = 0.047 + 0.029 * Math.min(1, t * 1.15) - 0.005 * Math.exp(-(((t - 0.1) / 0.035) ** 2))
+    for (let i = 0; i < around; i++) {
+      const w = (i / around) * Math.PI * 2
+      const fold =
+        crease(t * 23 + 1.3 * Math.sin(w + side) + 0.8 * Math.sin(w * 2 + 1)) ** 3 *
+          (0.0068 * near + 0.0075 * bend + 0.0012) +
+        crease(t * 9.5 - 1.5 * Math.sin(w * 1 + 2.1) + side) ** 4 * 0.0052 +
+        0.0026 * Math.sin(w * 3 + t * 6)
+      const r = base + fold
+      v.push(
+        Math.cos(w) * r,
+        t + 0.006 * Math.sin(w * 2 + 1),
+        Math.sin(w) * r * 1.05 - 0.008 * Math.sin(t * Math.PI)
+      )
+      const next = j * around + ((i + 1) % around),
+        here = j * around + i
+      if (j) idx.push(here - around, here, next - around, next - around, here, next)
+    }
+  }
+  g.setAttribute('position', new T.Float32BufferAttribute(v, 3))
+  g.setIndex(idx)
+  g.computeVertexNormals()
+  a.add(g, color)
+  const dark = tone(color, 0.5)
+  // Bound hem and an articulated seam along the outside of the arm.
+  a.loft(
+    [
+      [0.088, 0.046, 0.048],
+      [0.094, 0.0495, 0.0515],
+      [0.118, 0.0505, 0.0525],
+      [0.126, 0.048, 0.05],
+    ],
+    dark,
+    0.008,
+    2,
+    fine ? 36 : 14
+  )
+  const seam: V[] = []
+  for (let i = 0; i <= 8; i++) {
+    const t = 0.13 + i * 0.108
+    seam.push([side * (0.0535 + 0.026 * Math.min(1, t * 1.15)), t, 0.018 + 0.012 * Math.sin(t * 5)])
+  }
+  a.curve(seam, 0.0016, dark, 5)
+  return a.mesh()
+}
 export function limb(
   color: number,
   side: number,
   section: 'arm' | 'forearm' | 'thigh' | 'shin',
   first = false
 ) {
+  if (section === 'forearm') return sleeve(color, side, first)
   const a = new Cut()
-  const fore = section === 'forearm',
+  const fore = false as boolean,
     arm = fore || section === 'arm',
     shin = section === 'shin'
   const r = arm ? (fore ? 0.076 : 0.092) : shin ? 0.084 : 0.11
@@ -316,50 +375,7 @@ export function limb(
     ])
   }
   a.loft(rings, main, 0.062, 2.2, first ? 22 : 14)
-  if (fore) {
-    a.loft(
-      [
-        [-0.042, 0.058, 0.06],
-        [0.097, 0.063, 0.062],
-        [0.153, 0.065, 0.066],
-      ],
-      ink,
-      0.02
-    )
-    a.loft(
-      [
-        [0.013, 0.064, 0.067],
-        [0.056, 0.067, 0.069],
-      ],
-      web,
-      0.005
-    )
-    a.loft(
-      [
-        [0.108, 0.068, 0.071],
-        [0.126, 0.069, 0.072],
-      ],
-      tape
-    )
-    a.box([side * 0.056, 0.047, -0.004], [0.022, 0.092, 0.076], black, 0.009)
-    a.curve(
-      [
-        [side * 0.049, 0.14, 0.036],
-        [side * 0.06, 0.28, 0.041],
-        [side * 0.06, 0.55, 0.054],
-        [side * 0.074, 0.85, 0.058],
-      ],
-      0.0034,
-      tone(main, 0.42)
-    )
-    a.loft(
-      [
-        [0.81, 0.078, 0.085],
-        [0.825, 0.082, 0.087],
-      ],
-      tone(color, 0.6)
-    )
-  } else if (arm) {
+  if (arm) {
     a.ball([0, 0.89, 0], [0.106, 0.29, 0.111], main)
     a.box([side * 0.091, 0.65, 0], [0.018, 0.219, 0.101], carbon, 0.008, [0, 0, side * -0.09])
     for (let j = 0; j < 3; j++)
@@ -423,88 +439,38 @@ export function shoe(side: number) {
   a.line([0.075 * side, 0.004, 0.077], [0.075 * side, 0.058, -0.052], 0.007, ink)
   return a.mesh()
 }
-export function glove(side: number, gripping: boolean, detail = true) {
-  const a = new Cut()
-  const leather = 0x20282c,
-    pad = 0x35424a
-  // Hand extends along local Y. Local +Z is the back of the hand.
-  a.loft(
-    [
-      [-0.037, 0.045, 0.034],
-      [0.014, 0.046, 0.031],
-      [0.063, 0.055, 0.032],
-      [0.091, 0.051, 0.024],
-    ],
-    leather,
-    0.027,
-    2.8
-  )
-  a.ball([0, 0.052, 0.024], [0.046, 0.039, 0.015], rubber, [-0.03, 0, 0])
-  a.loft(
-    [
-      [-0.031, 0.051, 0.04],
-      [-0.012, 0.052, 0.04],
-    ],
-    black
-  )
-  a.loft(
-    [
-      [-0.012, 0.051, 0.04],
-      [-0.007, 0.05, 0.04],
-    ],
-    safety
-  )
-  for (let i = 0; i < 4; i++) {
-    const u = (i - 1.5) * 0.024 * side
-    const L = [0.091, 0.095, 0.091, 0.075][i]
-    const s = (i - 1.5) * (gripping ? 0.024 : 0.092) * side
-    const first = gripping ? -0.27 : -0.135 - i * 0.03
-    const joints: V[] = [[u, 0.08, 0.002]]
-    for (let j = 0; j < 3; j++) {
-      const prev = joints[j],
-        len = L * [0.43, 0.309, 0.261][j]
-      const angle = first - (gripping ? 1.22 : 0.47) * j
-      const p: V = [prev[0] + len * s, prev[1] + len * Math.cos(angle), prev[2] + len * Math.sin(angle)]
-      const rad = 0.014 - j * 0.0011
-      a.line(prev, p, rad, leather, rad * 0.94, detail ? 10 : 6)
-      a.ball(p, [rad * 0.96, rad * 0.96, rad * 0.96], leather, undefined, detail ? 10 : 7)
-      if (detail && j === 0) {
-        a.box([u, 0.091, 0.015], [0.019, 0.031, 0.008], pad, 0.004, [first, 0, 0])
-        a.line([u - 0.007, 0.08, 0.023], [u + 0.007, 0.08, 0.023], 0.0012, 0x647075)
-      }
-      joints.push(p)
-    }
-  }
-  const rest = gripping ? 0.029 : 0.076
-  const thumb: V[] = [
-    [-side * 0.035, 0.029, 0],
-    [-side * 0.059, 0.045, -0.02],
-    [-side * 0.066, 0.075, -0.031],
-    [-side * rest, gripping ? 0.094 : 0.103, gripping ? -0.062 : -0.043],
-  ]
-  a.curve(thumb, 0.017, leather, 10)
-  a.ball(thumb[1], [0.022, 0.025, 0.022], leather)
-  a.ball(thumb[3], [0.017, 0.017, 0.017], leather)
-  a.curve(
-    [
-      [-side * 0.042, 0.018, 0.02],
-      [-side * 0.018, 0.024, 0.038],
-      [side * 0.038, 0.024, 0.028],
-    ],
-    0.0025,
-    0xbf6740
-  )
-  if (detail)
-    for (let k = 0; k < 3; k++)
-      a.line([-0.019, 0.036 + k * 0.006, 0.036], [0.018, 0.038 + k * 0.006, 0.036], 0.0016, 0x565e65)
-  return a.mesh()
-}
 export function walkingPole() {
   const a = new Cut()
-  a.line([0, -0.045, 0], [0, 0.082, 0], 0.02, black, 0.024, 12)
-  a.line([0, 0.077, 0], [0, 0.087, 0], 0.025, safety, 0.025, 16)
-  a.line([0, 0.087, 0], [0, 0.106, 0], 0.026, web, 0.023, 16)
-  a.line([0, 0.106, 0], [0, 0.107, 0], 0.016, steel, 0.016, 16)
+  // Cork grip with finger ridges and a palm cap, turned as one profile.
+  const turned = (rows: [number, number, number][]) => {
+    for (let i = 1; i < rows.length; i++)
+      a.line([0, rows[i - 1][0], 0], [0, rows[i][0], 0], rows[i - 1][1], rows[i][2], rows[i][1], 28)
+  }
+  const cork = 0x2b2f31
+  turned([
+    [-0.05, 0.0175, cork],
+    [-0.036, 0.0195, cork],
+    [-0.024, 0.018, cork],
+    [-0.012, 0.0195, cork],
+    [0.0, 0.018, cork],
+    [0.012, 0.0198, cork],
+    [0.028, 0.0185, cork],
+    [0.052, 0.021, cork],
+    [0.066, 0.0235, cork],
+    [0.07, 0.0262, safety],
+    [0.0775, 0.0268, safety],
+    [0.0785, 0.0285, web],
+    [0.09, 0.0305, web],
+    [0.0985, 0.0282, web],
+    [0.1035, 0.0222, web],
+    [0.1048, 0.014, rubber],
+    [0.105, 0.0005, rubber],
+  ])
+  // Raised ridge mark on the cap.
+  a.line([-0.012, 0.1052, 0.006], [-0.002, 0.1052, -0.008], 0.0011, tape, 0.0011, 5)
+  a.line([-0.002, 0.1052, -0.008], [0.004, 0.1052, 0.001], 0.0011, tape, 0.0011, 5)
+  a.line([0.004, 0.1052, 0.001], [0.0075, 0.1052, -0.004], 0.0011, tape, 0.0011, 5)
+  a.line([0.0075, 0.1052, -0.004], [0.0135, 0.1052, 0.006], 0.0011, tape, 0.0011, 5)
   a.line([0, -0.047, 0], [0, -0.13, 0], 0.019, carbon, 0.014)
   a.line([0, -0.112, 0], [0, -0.58, 0], 0.01, ink, 0.009)
   a.line([0, -0.58, 0], [0, -0.99, 0], 0.008, 0x80939b, 0.006)
@@ -516,14 +482,19 @@ export function walkingPole() {
   a.curve(
     [
       [0.017, 0.061, 0],
-      [0.036, 0.021, 0.038],
-      [0.044, -0.067, 0.082],
-      [0, -0.073, 0.089],
-      [-0.031, 0.022, 0.04],
+      [0.03, 0.03, 0.03],
+      [0.037, -0.022, 0.066],
+      [0.03, -0.07, 0.088],
+      [0.006, -0.088, 0.096],
+      [-0.018, -0.068, 0.088],
+      [-0.03, -0.02, 0.066],
+      [-0.029, 0.03, 0.032],
       [-0.02, 0.063, 0],
     ],
-    0.0065,
-    ink
+    0.0046,
+    web,
+    7,
+    4
   )
   return a.mesh()
 }

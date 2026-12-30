@@ -3,7 +3,8 @@ import { Gear as G } from '../game/equipment'
 import { biome, center, clamp, height } from '../game/land'
 import { wears, worldD, type Run } from '../game/run'
 import { point, release, shadeSprite, Cut } from './craft'
-import { glove, hood, jacket, limb, shoe, walkingPole } from './hiker-parts'
+import { gloveMesh as glove } from './gloves'
+import { hood, jacket, limb, shoe, walkingPole } from './hiker-parts'
 
 const up = point(0, 1, 0),
   { sin, cos, PI } = Math
@@ -46,6 +47,8 @@ export interface Animation {
   climb: boolean
   crawl: boolean
   wave: boolean
+  /** How hard the walker leans into the wind, 0 to 1. */
+  lean?: number
 }
 function handAndArm(side: number, coat: number, first = false) {
   return {
@@ -133,7 +136,9 @@ export class Hiker {
       : 0.987 - (brace ? 0.165 : 0.048 * w) + idle - 0.037 * w * (0.5 + 0.5 * cos(step * 2))
     this.body.position.set(0.035 * sin(step) * w, hipH, crawl ? 0.124 : 0)
     this.body.rotation.set(
-      crawl ? -1.37 : -0.088 - (brace ? 0.267 : 0.06 * w) - clamp(rise, -0.1, 0.5) * 0.27,
+      crawl
+        ? -1.37
+        : -0.088 - 0.2 * (a.lean ?? 0) - (brace ? 0.267 : 0.06 * w) - clamp(rise, -0.1, 0.5) * 0.27,
       0.132 * w * sin(step),
       w * 0.063 * cos(step) + idle
     )

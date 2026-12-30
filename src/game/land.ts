@@ -100,8 +100,12 @@ export const center = (d: number) =>
 export const lakeD = at(18)
 export const lakeMask = (x: number, d: number) =>
   1 - smooth(0.7, 1.05, Math.hypot((x - 24) / 22, (d - lakeD) / 29))
+// The two climbs gain real height. Both let it go again on a longer far side.
+const climbs = (d: number) =>
+  14.5 * (smooth(584, 621, d) - smooth(648, 800, d)) + 15 * (smooth(889, 937, d) - smooth(946, 1036, d))
 export function crest(d: number) {
   return (
+    climbs(d) +
     (alt(d) - 2450) * 0.126 +
     1.25 * Math.sin(0.061 * d) +
     0.39 * Math.sin(0.146 * d) +
@@ -176,6 +180,14 @@ export function height(x: number, d: number) {
 }
 export const inLake = (x: number, d: number) =>
   Math.hypot((x + center(d) - center(lakeD) - 24) / 21, (d - lakeD) / 27) < 1 && height(x, d) < lakeLevel
+/** Broken pavement in the wind gaps, where gusts strip the snow off flat stones. */
+export const pavement = (d: number) =>
+  smooth(782, 806, d) * (1 - smooth(834, 856, d)) +
+  smooth(985, 1015, d) * (1 - smooth(1106, 1130, d)) +
+  0.34 * smooth(1190, 1210, d) * (1 - smooth(1240, 1262, d))
+/** The two staircases of boulders on the rock climbs. */
+export const staircase = (d: number) =>
+  smooth(570, 582, d) * (1 - smooth(622, 634, d)) + smooth(1246, 1251, d) * (1 - smooth(1270, 1276, d))
 export function biome(d: number, mode: Mode) {
   if (mode > 0) return mode === 1 ? 'crag' : mode === 2 ? 'snow' : mode === 3 ? 'wind' : 'crawl'
   if ((d >= 548 && d <= 617) || (d >= 1248 && d <= 1275)) return 'crag'

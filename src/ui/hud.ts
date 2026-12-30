@@ -1,5 +1,16 @@
 import { Gear } from '../game/equipment'
-import { air, done, exposed, nearestPost, postBenefit, type Run, wears, worldD } from '../game/run'
+import {
+  air,
+  done,
+  exposed,
+  nearestPost,
+  postBenefit,
+  type Run,
+  surge,
+  SURGE,
+  wears,
+  worldD,
+} from '../game/run'
 import { biome, clamp, clock, elapsed, km, MODES, segment, WEATHER, ZONES } from '../game/land'
 import { point } from '../game/actions'
 import type { Team } from '../platform/team'
@@ -155,6 +166,8 @@ export function updateHud(r: Run, t: Team, tags: Badge[], touch: boolean) {
         ? 'W 前进　空格稳身　A / D 移重心　F 循迹'
         : 'WASD 移动　拖动环顾　I 背包　F 循迹'
   write('guide-key', r.time < 7 && r.d < 12 && !r.auto ? help : '')
+  const urge = risky && !r.held && (r.auto ? Math.max(surge(r), surge(r, 0.55)) > SURGE : r.stress > 0.6)
+  document.querySelector('.steady')?.classList.toggle('urge', urge)
   if (risky) {
     write(
       'tip',
@@ -164,7 +177,13 @@ export function updateHud(r: Run, t: Team, tags: Badge[], touch: boolean) {
     write(
       'cue',
       r.auto
-        ? '循迹中'
+        ? r.held
+          ? '已稳住，等风过去'
+          : Math.max(surge(r), surge(r, 0.55)) > SURGE
+            ? type === 'wind'
+              ? '阵风来了，按住稳身'
+              : '落脚点松动，按住稳身'
+            : '循迹中'
         : r.stress > 0.6
           ? '按住稳身'
           : r.stable
