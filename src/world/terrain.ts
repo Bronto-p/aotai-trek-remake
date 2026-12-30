@@ -331,14 +331,14 @@ function* assemble(k: number, pal: Palette) {
       snow = snowline(d)
     const x = (rand() > 0.5 ? 1 : -1) * (0.51 + rand() ** 1.74 * 15)
     if (
-      rand() < snow * 0.97 + rockField(d) * 0.66 ||
+      rand() < snow * 0.88 + rockField(d) * 0.66 ||
       lakeMask(x, d) > 0.28 ||
       springDistance(x, d) < 0.98 ||
       inClearing(x, d, -0.48)
     )
       continue
     const y = height(x, d) - 0.023
-    const size = (0.075 + rand() ** 1.4 * 0.356) * smooth(0.42, 2.05, abs(x)) + 0.045
+    const size = (0.075 + rand() ** 1.4 * 0.356 * (1 - 0.6 * snow)) * smooth(0.42, 2.05, abs(x)) + 0.045
     const shrub = woods > 0.39 && rand() < 0.18
     const bright = ((shrub ? 0.7 : 0.62) + 0.44 * rand()) * (1 - 0.45 * snow)
     const orientation = rand() * TAU

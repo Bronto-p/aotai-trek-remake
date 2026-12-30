@@ -182,7 +182,9 @@ export const inLake = (x: number, d: number) =>
   Math.hypot((x + center(d) - center(lakeD) - 24) / 21, (d - lakeD) / 27) < 1 && height(x, d) < lakeLevel
 /** Broken pavement in the wind gaps, where gusts strip the snow off flat stones. */
 export const pavement = (d: number) =>
-  smooth(782, 806, d) * (1 - smooth(834, 856, d)) + smooth(1020, 1044, d) * (1 - smooth(1100, 1126, d))
+  smooth(782, 806, d) * (1 - smooth(834, 856, d)) +
+  smooth(985, 1015, d) * (1 - smooth(1106, 1130, d)) +
+  0.34 * smooth(1190, 1210, d) * (1 - smooth(1240, 1262, d))
 /** The two staircases of boulders on the rock climbs. */
 export const staircase = (d: number) =>
   smooth(570, 582, d) * (1 - smooth(622, 634, d)) + smooth(1246, 1251, d) * (1 - smooth(1270, 1276, d))

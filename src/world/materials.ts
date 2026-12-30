@@ -235,7 +235,7 @@ void main(){
   color*=(1.16+.40*moist)*(.56+.44*s.open);
   // Moss follows the damp upper faces, below the snow line.
   float level=face.y;
-  float moss=smoothstep(.62,.86,moist*.55+g.y*.36+(s.height-.5)*.4+field(vP.xz*4.3)*.14)*(1.-smoothstep(.05,.35,vData.y))*smoothstep(.74,.92,g.y+(s.height-.5)*.2)*smoothstep(.62,.84,level);
+  float moss=(smoothstep(.62,.86,moist*.55+g.y*.36+(s.height-.5)*.4+field(vP.xz*4.3)*.14)*(1.-smoothstep(.05,.35,vData.y))*smoothstep(.74,.92,g.y+(s.height-.5)*.2)*smoothstep(.62,.84,level))*(1.-smoothstep(.2,.6,uSnow)*.88);
   color=mix(color,surface(p.xz*2.3,MEADOW)*vec3(.74,.92,.56),moss*.8);
   color*=1.-.27*uRain;
   vec3 lit=daylight(color,n,vP,vData.x);

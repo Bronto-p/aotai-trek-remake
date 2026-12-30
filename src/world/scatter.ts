@@ -96,17 +96,26 @@ export function* scatter({ base, rand, stones, distant, solids, shade }: Site) {
   }
   // Wind strips the gaps down to frost-heaved plates, frozen in at odd angles.
   if (pavement(base) + pavement(base + 15) + pavement(base + 30) > 0)
-    for (let i = 0; i < 190; i++) {
+    for (let i = 0; i < 430; i++) {
       if (i % 40 === 0) yield
       const d = base + rand() * CHUNK,
-        x = (rand() - 0.5) * 2 * (0.3 + rand() * 9.5)
+        x = (rand() - 0.5) * 2 * (0.3 + rand() * 11)
       const r = 0.24 + rand() ** 1.7 * 0.82
       if (rand() > pavement(d) * 0.94 || blocked(x, d, r)) continue
-      const s = place(rand, 'slab', r, 0.07 + r * 0.1 + rand() * 0.05, 0.3 + rand() * 0.27)
+      const s = place(
+        rand,
+        'slab',
+        r,
+        0.07 + r * 0.1 + rand() * 0.05,
+        (Math.abs(x) < 1.6 ? 0.02 : 0.06) + rand() * 0.2
+      )
       s.x = center(d) + x
-      s.y = height(x, d) - s.h * (Math.abs(x) < 1.3 ? 1.02 : 0.42)
+      s.y = height(x, d) - s.h * (Math.abs(x) < 1.3 ? 0.98 : 0.3 - rand() * 0.55)
       s.z = -d
-      s.tiltX = (height(x + 0.4, d) - height(x - 0.4, d)) / 0.8 + (rand() - 0.5) * 0.3
+      s.tiltX =
+        (height(x + 0.4, d) - height(x - 0.4, d)) / 0.8 + (rand() - 0.5) * (Math.abs(x) < 1.3 ? 0.16 : 0.5)
+      s.tiltZ =
+        (rand() - 0.5) * (Math.abs(x) < 1.3 ? 0.12 : 0.44) - (height(x, d + 0.4) - height(x, d - 0.4)) / 0.8
       carve(stones, s)
       shade(x, d, r * 1.3, 0.34)
     }

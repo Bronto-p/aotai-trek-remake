@@ -55,7 +55,7 @@ test('rain and snow remain distributed across the sky at the old convergence tim
       const y = xyz.getY(i) * 12 - t * drop * speed.getX(i)
       bins[Math.floor(y - 12 * Math.floor(y / 12))]++
     }
-    assert(Math.min(...bins) > 400)
-    assert(Math.max(...bins) < 640)
+    assert(Math.min(...bins) > 780)
+    assert(Math.max(...bins) < 1140)
   }
 })

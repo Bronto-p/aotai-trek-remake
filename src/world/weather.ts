@@ -2,7 +2,7 @@ import * as T from 'three'
 import { clamp, rng } from '../game/land'
 import type { Palette } from './materials'
 
-const COUNT = 6200
+const COUNT = 11500
 export class Skyfall {
   flurry: T.Mesh<T.InstancedBufferGeometry, T.ShaderMaterial>
   glass: T.Mesh
@@ -48,7 +48,7 @@ export class Skyfall {
           vec3 pos=mod(flake*size+motion-cameraPosition+size*.5,size)-size*.5;
           vec3 speed=wind*uWind+vec3(.24,-fall,0.)*pace;
           vec4 a=viewMatrix*vec4(pos+cameraPosition,1.);
-          vec4 b=viewMatrix*vec4(pos+cameraPosition-speed*mix(.0135,.026,rain),1.);
+          vec4 b=viewMatrix*vec4(pos+cameraPosition-speed*mix(.0105,.026,rain),1.);
           float depth=-a.z;
           float d=length(pos);
           if(depth<.22||-b.z<.12){gl_Position=vec4(2.,2.,2.,1.);return;}
@@ -59,7 +59,7 @@ export class Skyfall {
           along=len>.01?along/len:vec2(1.,0.);
           vec2 across=vec2(-along.y,along.x);
           float focal=projectionMatrix[1][1]*uView.y*.5;
-          float grain=mix(.0062+.0105*seed*seed,.0016,rain);
+          float grain=mix(.0068+.0150*seed*seed*seed,.0016,rain);
           float blur=(1.-rain)*smoothstep(1.7,.35,d);
           float want=focal*grain*(1.+blur*1.5)/depth;
           float radius=clamp(want,.75,uView.y*.034);
@@ -152,7 +152,9 @@ export class Skyfall {
     m.uniforms.uView.value.set(w, h)
     const amount = Math.max(u.uSnow.value, u.uRain.value)
     this.flurry.visible = amount > 0.025
-    this.flurry.geometry.instanceCount = Math.round(500 + (COUNT - 500) * Math.min(1, amount * amount + 0.12))
+    this.flurry.geometry.instanceCount = Math.round(
+      500 + (COUNT - 500) * Math.min(1, u.uSnow.value > 0.6 ? amount : amount * 0.42)
+    )
     const overlay = (this.glass.material as T.ShaderMaterial).uniforms
     overlay.weak.value = clamp((47 - health) / 34)
     overlay.ice.value = clamp((35.6 - temp) / 2.2)
