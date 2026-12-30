@@ -54,9 +54,9 @@ export class Cut {
     g.applyQuaternion(new T.Quaternion().setFromUnitVectors(point(0, 1), dir.normalize()))
     return this.add(g, c, x.lerp(y, 0.5).toArray() as V)
   }
-  curve(nodes: V[], r: number, color: number, round = 6) {
+  curve(nodes: V[], r: number, color: number, round = 6, smooth = 2) {
     const c = new T.CatmullRomCurve3(nodes.map(vec))
-    return this.add(new T.TubeGeometry(c, nodes.length * 2, r, round, false), color)
+    return this.add(new T.TubeGeometry(c, nodes.length * smooth, r, round, false), color)
   }
   loop(pos: V, r: number, width: number, color: number, rot: V = [Math.PI / 2, 0, 0], scale?: V) {
     return this.add(new T.TorusGeometry(r, width, 5, 20), color, pos, rot, scale)

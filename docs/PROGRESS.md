@@ -108,3 +108,14 @@
 [体验评测 #1](https://github.com/Bronto-p/aotai-trek-remake/pull/1) · [山队服务 #2](https://github.com/Bronto-p/aotai-trek-remake/pull/2) · [行程与存档 #3](https://github.com/Bronto-p/aotai-trek-remake/pull/3) · [三维客户端 #4](https://github.com/Bronto-p/aotai-trek-remake/pull/4) · [场景与交互 #5](https://github.com/Bronto-p/aotai-trek-remake/pull/5) · [首帧优化 #6](https://github.com/Bronto-p/aotai-trek-remake/pull/6) · [短局入口和实测 #7](https://github.com/Bronto-p/aotai-trek-remake/pull/7)
 
 [最终对比和验收记录](compare.md) · [本机启动](../README.md) · [联机服务](../server/README.md) · [素材制作](art-direction.md)
+
+## 2026-12-29 · 山体、风雪、手套与阵风
+
+- 岩石改为断裂面切出的块石、石板和碎片，成堆分布。攀岩段抬升 14.5 m，雪坡抬升 15 m，风口露出冻裂的石板。
+- 材质在 GPU 上由自有贴图推出起伏和高度，岩面按真实朝向投影。积雪有厚度、风纹和贴地飘雪。
+- 雪粒按风速与镜头拉成短线，人物和岩石会挂霜。手套由连续曲面雕出，袖口、杖柄和草叶重做。
+- 循迹不再包办险段。远行和严冬遇到阵风须按住稳身，否则摔倒并中断循迹。漫游难度仍可放心循迹。
+- 远处地形分帧生成。
+- 验证：26 组测试通过。生产包实时跑完逆风和雪坡，0 滑落、控制台 0 报错。攀岩忽略阵风会中断循迹。主线 24 秒采样为 60.0 次/秒，最长间隔 17 ms。本机 5 次启动，输入就绪中位数 525 ms，上一版 461 ms。
+- 画面对照（左旧右新）：[攀岩](compare/quality/crag.webp) · [雪坡](compare/quality/snow.webp) · [风雪人物](compare/quality/storm.webp) · [风雪第一人称](compare/quality/storm1.webp) · [伤腿](compare/quality/crawl1.webp)
+- 未做：这一版还没有上传 B 站预览，也没有在真机上测帧率。

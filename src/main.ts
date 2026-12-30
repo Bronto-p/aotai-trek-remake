@@ -1108,6 +1108,22 @@ function frame(now: number) {
   requestAnimationFrame(frame)
 }
 function boot() {
+  if (import.meta.env.DEV)
+    Object.assign(window, {
+      trek: {
+        shot,
+        stage: () => stage,
+        run: () => r,
+        begin: (mode: Mode, d = 0) => {
+          begin(mode)
+          panels = []
+          showPanel()
+          if (r) r.d = d
+        },
+        act,
+        draw: (dt: number) => stage.render(dt, shot, r, team),
+      },
+    })
   storeSettings()
   redraw()
   stage = new Stage(canvas)
@@ -1119,6 +1135,8 @@ function boot() {
   performance.mark('input-ready')
   streamDetail()
   requestAnimationFrame(frame)
+  // Sculpt the first-person arms while the player is still reading the menu.
+  setTimeout(() => stage.prepareHands(), 900)
 }
 primeTextures()
   .then(() => {

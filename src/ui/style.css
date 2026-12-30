@@ -3097,3 +3097,22 @@ input[type='range'] {
     font-size: 16px;
   }
 }
+
+.hold.urge {
+  background: #c9552c;
+  border-color: #ffd9a8;
+  animation: brace 0.42s ease-in-out infinite alternate;
+}
+@keyframes brace {
+  from {
+    box-shadow: 0 0 0 0 #ff9a5c99;
+  }
+  to {
+    box-shadow: 0 0 0 9px #ff9a5c00;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hold.urge {
+    animation: none;
+  }
+}

@@ -2,9 +2,10 @@ import { dressWorld } from './textiles'
 import { CanopyShadow } from './shadows'
 import * as T from 'three'
 import { clamp, center, height, biome } from '../game/land'
-import { worldD, type Run } from '../game/run'
+import { surge, worldD, type Run } from '../game/run'
 import { Palette } from './materials'
 import { Terrain, mountains } from './terrain'
+import { Relief } from './relief'
 import { RenderBudget } from '../platform/telemetry'
 
 export interface Lens {
@@ -30,6 +31,7 @@ export class Alpine {
   scene = new T.Scene()
   camera = new T.PerspectiveCamera(60, 1, 0.044, 1370)
   pal = new Palette()
+  private relief = new Relief(this.pal.u.rockAtlas)
   shadow = new CanopyShadow(this.pal)
   terrain = new Terrain(this.pal)
   peaks = mountains(this.pal)
@@ -53,6 +55,7 @@ export class Alpine {
       powerPreference: 'high-performance',
     })
     this.renderer = renderer
+    this.pal.u.reliefMap.value = this.relief.texture
     this.camera.layers.enable(4)
     renderer.setClearColor(0x698196)
     this.sky.renderOrder = 9
@@ -111,6 +114,8 @@ export class Alpine {
     const climb = ['crag', 'snow'].includes(biome(d, r.mode))
     const slope = Math.atan((height(r.x, d + 4) - height(r.x, d)) / 4)
     const motion = Math.min(1, r.moving * 1.5)
+    const gusty = biome(d, r.mode) === 'wind' ? Math.max(0, surge(r)) * (r.held ? 0.25 : 1) : 0
+    const sway = bob * gusty * 0.014 * (1 + 0.3 * Math.sin(r.time * 17))
     const shift = bob * motion * (climb ? 0.038 : 0.028)
     return {
       d,
@@ -118,7 +123,7 @@ export class Alpine {
       eye: (r.mode === 4 ? 0.41 : r.held ? 1.43 : 1.62) + Math.sin(gait * 2) * shift * 0.64,
       pitch: clamp(slope * 0.76 - 0.135 + r.pitch, -1.15, 1.04) + Math.sin(gait * 2) * shift * 0.09,
       yaw: r.yaw,
-      roll: Math.cos(gait) * shift * 0.19 - r.balance * 0.044,
+      roll: Math.cos(gait) * shift * 0.19 - r.balance * 0.044 - sway,
       fov: this.camera.aspect < 0.84 ? 76 : 64,
     }
   }
@@ -139,10 +144,12 @@ export class Alpine {
     this.peaks.position.copy(this.camera.position)
     this.peaks.rotation.y = 0.00106 * (l.d - 1287) + 0.16 * Math.sin((l.d - 1287) * 0.006)
     this.light(dt, weather, hour, torch, wind, instant)
+    this.relief.update(this.renderer)
     this.shadow.update(this.renderer, this.scene, this.camera.position, instant)
     this.renderer.render(this.scene, this.camera)
   }
   dispose() {
+    this.relief.dispose()
     this.shadow.dispose()
     this.renderer.dispose()
     this.scene.traverse((x) => {

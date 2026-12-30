@@ -46,9 +46,10 @@ function textile(kind: number) {
         return .5*cell+.014+.472*xy;
       }
     ` +
-      program.fragmentShader.replace(
-        '#include <color_fragment>',
-        `
+      program.fragmentShader
+        .replace(
+          '#include <color_fragment>',
+          `
       #include <color_fragment>
       vec3 coords=weavePosition;
       float isDark=1.-smoothstep(.012,.08,max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)));
@@ -60,14 +61,33 @@ function textile(kind: number) {
         texture2D(wearMap,patchUv(coords.xz,cell)).r,texture2D(wearMap,patchUv(coords.xy,cell)).r));
       float fiber=sin(coords.x*1240.)*sin(coords.y*1710.);
       float speck=fract(52.982*fract(dot(floor((coords.xy+coords.z*.441)*215.),vec2(.06711056,.00583715))));
-      float top=smoothstep(.12,.88,normalize(facing).y);
-      float ice=snowfall*smoothstep(.60,.93,surface*.54+speck*.31+.23*top)*top;
-      ice*=.47+.39*smoothstep(.01,.66,surface);
+      // Snow packs onto shoulders and folds, and rimes the side facing the wind.
+      vec3 outward=normalize(facing);
+      vec3 lump=weavePosition*vec3(23.,19.,23.);
+      float clump=sin(lump.x+1.7*sin(lump.y*.8+lump.z))*sin(lump.z*1.13+1.4*sin(lump.x*.7))*.5+.5;
+      float fleck=texture2D(wearMap,patchUv(weavePosition.xy*3.1+weavePosition.z*2.3,vec2(1.,0.))).r;
+      float exposed=max(smoothstep(.25,.95,outward.y),.72*smoothstep(.1,.95,dot(outward,normalize(vec3(-.62,.28,-.73)))));
+      float ice=snowfall*smoothstep(.52,.66,exposed*.62+clump*.16+fleck*.42-.12);
       float materialLight=clamp(.31+surface*1.28,.48,1.42);
       diffuseColor.rgb*=materialLight*(1.+.037*fiber+.084*(speck-.5)-.16*dampness);
-      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.76,.84,.93),ice*.65);
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.86,.93),ice*.88);
     `
-      )
+        )
+        .replace(
+          '#include <normal_fragment_maps>',
+          `
+      #include <normal_fragment_maps>
+      {
+        // Weave, grain and creases also catch the light.
+        vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);
+        float raised=(surface*${kind === 0 ? '.0021' : '.0042'}+ice*.0022);
+        vec3 r1=cross(sy,normal),r2=cross(normal,sx);
+        float det=dot(sx,r1);
+        vec3 grad=sign(det)*(dFdx(raised)*r1+dFdy(raised)*r2);
+        normal=normalize(abs(det)*normal-grad*.8);
+      }
+    `
+        )
   }
   return mat
 }

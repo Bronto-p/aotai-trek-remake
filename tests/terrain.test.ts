@@ -46,7 +46,7 @@ import { Skyfall } from '../src/world/weather'
 test('rain and snow remain distributed across the sky at the old convergence times', () => {
   const snow = new Skyfall({ u: {} } as unknown as Palette)
   const g = snow.flurry.geometry
-  const xyz = g.getAttribute('position'),
+  const xyz = g.getAttribute('flake'),
     speed = g.getAttribute('pace')
   for (const drop of [1.26, 10]) {
     const t = 12 / (drop * 0.52)
@@ -55,7 +55,7 @@ test('rain and snow remain distributed across the sky at the old convergence tim
       const y = xyz.getY(i) * 12 - t * drop * speed.getX(i)
       bins[Math.floor(y - 12 * Math.floor(y / 12))]++
     }
-    assert(Math.min(...bins) > 325)
-    assert(Math.max(...bins) < 535)
+    assert(Math.min(...bins) > 400)
+    assert(Math.max(...bins) < 640)
   }
 })
